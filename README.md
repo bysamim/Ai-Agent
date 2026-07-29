@@ -26,6 +26,10 @@ being specified before dependencies and runtime code are introduced.
 - [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md)
 - [Technology decisions](docs/architecture/TECHNOLOGY_DECISIONS.md)
 - [Engineering standards](docs/standards/ENGINEERING_STANDARDS.md)
+- [Git workflow](docs/standards/GIT_WORKFLOW.md)
+- [Configuration and secrets](docs/standards/CONFIGURATION_AND_SECRETS.md)
+- [Definition of Done](docs/standards/DEFINITION_OF_DONE.md)
+- [Contributing guide](CONTRIBUTING.md)
 - [Master roadmap](docs/roadmap/MASTER_ROADMAP.md)
 - [Current task](Task.md)
 

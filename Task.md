@@ -56,14 +56,75 @@ before introducing runtime code.
 docs: establish AI-OS product and architecture blueprint
 ```
 
-### Next proposed task — M0-S2-T1
+### Task M0-S2-T1 — Repository governance and decision records
 
-Create the repository governance and decision-record foundation:
+**Status:** Complete
 
-- initialize Git if approved;
-- add `.gitignore`, `.editorconfig`, and repository conventions;
-- create Architecture Decision Record and RFC templates;
-- document configuration and secret-handling policy;
-- define Definition of Done and pull-request quality gates.
+**Objective:** Establish safe repository conventions, decision-record templates,
+configuration and secret-handling rules, Definition of Done, and review quality
+gates before application bootstrap.
 
-This task must be approved before implementation.
+**Files created:**
+
+- `.editorconfig`
+- `CONTRIBUTING.md`
+- `.github/pull_request_template.md`
+- `docs/standards/GIT_WORKFLOW.md`
+- `docs/standards/CONFIGURATION_AND_SECRETS.md`
+- `docs/standards/DEFINITION_OF_DONE.md`
+- `docs/templates/ADR_TEMPLATE.md`
+- `docs/templates/RFC_TEMPLATE.md`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Standardized text encoding, line endings, indentation, and final newlines.
+2. Defined branch, commit, pull-request, release, and emergency Git policies.
+3. Defined typed configuration precedence, names, redaction, rotation, and
+   future secret-manager boundaries.
+4. Added reusable ADR and RFC templates with security and M1 resource sections.
+5. Added a complete Definition of Done and pull-request validation checklist.
+6. Documented the contribution workflow and deliberate Git identity setup.
+
+**Acceptance criteria:**
+
+- [x] Git is initialized and `main` tracks the private `origin`.
+- [x] Secrets and private runtime data are excluded by policy and `.gitignore`.
+- [x] Repository formatting conventions are editor-independent.
+- [x] ADR and RFC templates capture tradeoffs, security, data, testing, resource
+      impact, and rollback.
+- [x] Configuration is classified, typed, validated, redacted, and replaceable.
+- [x] Commit and pull-request quality gates are explicit.
+- [x] Definition of Done covers implementation, data, security, tests,
+      operations, documentation, and delivery.
+- [x] No application code or runtime dependency was introduced.
+
+**Validation:**
+
+- All repository Markdown links resolve.
+- All policy and template files are present and non-empty.
+- `.gitignore` continues to cover secret, database, model, document, browser,
+  log, cache, and build outputs.
+- EditorConfig declares a root configuration with Python and Markdown rules.
+- The working tree contained no unrelated changes before this task.
+
+**Commit message:**
+
+```text
+docs: define repository governance and decision process
+```
+
+### Next proposed task — M0-S3-T1
+
+Create the local operating constraints and security foundation:
+
+- target-machine resource budget and model benchmarking protocol;
+- initial threat model and agent capability risk taxonomy;
+- data classification, retention, export, deletion, backup, and recovery policy;
+- local service trust boundaries and network exposure policy.
+
+This task requires approval before implementation.
