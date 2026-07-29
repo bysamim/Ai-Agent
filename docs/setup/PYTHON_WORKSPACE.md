@@ -51,8 +51,8 @@ execution. The installed executable reports `aarch64-apple-darwin`.
 - mypy uses strict mode over production and test code.
 - pytest uses strict configuration and markers.
 - pytest-cov measures branch coverage of the core package.
-- The initial package has a 100% threshold because it contains only the public
-  package boundary; thresholds will be reviewed as real code grows.
+- The workspace enforces a 95% aggregate branch-coverage floor while critical
+  boundary modules target complete branch coverage.
 
 ### Commands
 

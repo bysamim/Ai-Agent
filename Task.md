@@ -407,9 +407,108 @@ application frameworks.
 build: bootstrap locked Python workspace
 ```
 
-### Next proposed task — M1-S2-T1
+### Task M1-S2-T1 — FastAPI health foundation
 
-Create the FastAPI health vertical slice with typed settings, composition root,
-structured error responses, correlation IDs, liveness/readiness endpoints,
-OpenAPI validation, and tests. This adds locked runtime dependencies but makes
-no additional host installation.
+**Status:** Complete
+
+**Objective:** Establish the production API boundary with safe local settings,
+explicit composition, health semantics, request correlation, structured public
+errors, and a tested OpenAPI contract.
+
+**Files created:**
+
+- `.env.example`
+- `apps/api/pyproject.toml`
+- `apps/api/src/aios_api/__init__.py`
+- `apps/api/src/aios_api/application/__init__.py`
+- `apps/api/src/aios_api/application/health.py`
+- `apps/api/src/aios_api/config.py`
+- `apps/api/src/aios_api/errors.py`
+- `apps/api/src/aios_api/main.py`
+- `apps/api/src/aios_api/middleware/__init__.py`
+- `apps/api/src/aios_api/middleware/correlation.py`
+- `apps/api/src/aios_api/models.py`
+- `apps/api/src/aios_api/routes/__init__.py`
+- `apps/api/src/aios_api/routes/health.py`
+- `docs/backend/API_FOUNDATION.md`
+- `tests/contract/api/test_openapi.py`
+- `tests/integration/api/test_health.py`
+- `tests/unit/api/test_config.py`
+- `tests/unit/api/test_correlation.py`
+- `tests/unit/api/test_health_service.py`
+- `tests/unit/api/test_main.py`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+- `docs/setup/PYTHON_WORKSPACE.md`
+- `pyproject.toml`
+- `uv.lock`
+
+**Locked runtime dependencies:**
+
+- FastAPI 0.141.1
+- Pydantic 2.13.4
+- Pydantic Settings 2.14.2
+- Starlette 1.3.1
+- Uvicorn 0.52.0
+- HTTPX 0.28.1 as a development-only ASGI test client
+
+**Implementation summary:**
+
+1. Added a separately packaged `aios-api` workspace deployable.
+2. Added immutable `AIOS_` settings with loopback-only host validation and safe
+   diagnostic summaries.
+3. Added framework-independent readiness protocols, aggregation, and exception
+   containment.
+4. Added UUID correlation middleware with validation, response propagation,
+   request state, context isolation, and safe fallback behavior.
+5. Standardized application, validation, HTTP, and unexpected errors into one
+   public envelope.
+6. Added cheap liveness and dependency-aware readiness endpoints under
+   `/api/v1`.
+7. Added explicit OpenAPI metadata, operation identifiers, success models, and
+   readiness failure schema.
+8. Replaced deprecated framework test-client usage with HTTPX direct ASGI
+   transport.
+
+**Acceptance criteria:**
+
+- [x] Application construction opens no connection and starts no server.
+- [x] Settings are typed, immutable, environment-prefixed, and loopback-safe.
+- [x] Routes contain transport mapping rather than infrastructure health logic.
+- [x] Correlation values are canonical UUIDs and propagate through errors and
+      response headers.
+- [x] 404, 422, application, structured HTTP, and unexpected failures use safe
+      public error envelopes.
+- [x] Liveness is dependency-free and readiness returns 503 on required failure.
+- [x] OpenAPI documents the versioned health contracts.
+- [x] FastAPI dependencies are isolated to the API package.
+- [x] No database, AI, agent, memory, or workflow dependency was introduced.
+
+**Validation:**
+
+- `uv lock --check`
+- `uv sync --locked --all-packages`
+- `./scripts/check-python.sh`
+- Ruff: 49 files formatting-clean and lint-clean
+- mypy: 19 source files checked with no issues
+- pytest: 33 tests passed
+- Coverage: 100% statements and branches across `aios_api` and `aios_core`
+- OpenAPI contract test passed
+- Real Uvicorn loopback smoke test returned HTTP 200 with a correlation header
+- Clean Uvicorn startup and graceful shutdown confirmed
+
+**Commit message:**
+
+```text
+feat(api): establish typed service foundation
+```
+
+### Next proposed task — M1-S2-T2
+
+Create the worker process foundation with a composition root, typed lifecycle,
+cooperative shutdown/cancellation, readiness state, structured execution
+context, and deterministic smoke tests. It will not add durable jobs, database
+coordination, LangGraph, or AI execution.
