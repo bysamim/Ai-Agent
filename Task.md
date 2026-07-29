@@ -188,14 +188,79 @@ policies before executable services or autonomous capabilities are introduced.
 docs: define local security data and resource policies
 ```
 
-### Next proposed task — M0-S4-T1
+### Task M0-S4-T1 — Bootstrap specification and Milestone 0 exit review
 
-Complete the Milestone 0 bootstrap specification and exit review:
+**Status:** Complete
 
-- select version-management, package-management, linting, typing, and test tools;
-- specify the backend/frontend/database bootstrap commands and folder creation;
-- define CI-equivalent local checks and dependency pinning;
-- record initial ADRs from the accepted architecture decisions;
-- create the Milestone 1 session-sized task plan and Milestone 0 exit checklist.
+**Objective:** Select the reproducible development toolchain, formalize accepted
+architecture decisions, specify bootstrap/quality behavior, and prove readiness
+to request the Milestone 0 exit decision.
 
-This task requires approval before implementation.
+**Files created:**
+
+- `docs/bootstrap/BOOTSTRAP_SPECIFICATION.md`
+- `docs/decisions/0001-modular-monolith.md`
+- `docs/decisions/0002-postgresql-pgvector.md`
+- `docs/decisions/0003-provider-neutral-model-gateway.md`
+- `docs/decisions/0004-sse-streaming.md`
+- `docs/decisions/0005-reproducible-toolchain.md`
+- `docs/roadmap/MILESTONE_1_PLAN.md`
+- `docs/roadmap/MILESTONE_0_EXIT_REVIEW.md`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Audited installed tools without modifying the Mac.
+2. Selected uv-managed CPython 3.13, Node 24 LTS, pnpm 10, locked dependencies,
+   Ruff, mypy, pytest, ESLint, Prettier, Vitest, and Playwright.
+3. Specified workspace manifests, install order, stable Make commands, frozen
+   dependencies, and the CI-equivalent gate.
+4. Recorded accepted ADRs for modular deployment, PostgreSQL/pgvector, the model
+   gateway, SSE, and the reproducible toolchain.
+5. Broke Milestone 1 into eleven session-sized tasks across five sprints.
+6. Completed the Milestone 0 exit checklist, leaving only owner approval open.
+
+**Local tool audit:**
+
+- Git: Apple Git 2.50.1
+- Python: macOS Python 3.9.6; not suitable as the project runtime
+- Homebrew: not installed
+- uv: not installed
+- Node.js/Corepack/pnpm: not installed
+- Docker: not installed
+- Ollama: not installed
+
+**Acceptance criteria:**
+
+- [x] System Python is explicitly protected from project modification.
+- [x] Runtime and package management policies are selected.
+- [x] Exact dependency resolutions will be committed in lockfiles.
+- [x] Optional AI/browser/document dependencies are deferred to owning tasks.
+- [x] One stable local quality command and its checks are specified.
+- [x] Foundational architecture decisions are recorded.
+- [x] Milestone 1 work is session-sized and host changes remain approval-bound.
+- [x] No dependency or runtime code was introduced.
+
+**Validation:**
+
+- Primary upstream documentation supports the selected version policies.
+- All repository Markdown links resolve.
+- New design files contain all required document sections.
+- ADR identifiers are unique and ordered.
+- Whitespace and repository secret-pattern checks pass.
+
+**Commit message:**
+
+```text
+docs: complete platform bootstrap specification
+```
+
+### Milestone 0 exit decision
+
+Milestone 0 is engineering-complete. The next action requires explicit approval
+to close Milestone 0 and start **M1-S1-T1: Git identity and prerequisite
+doctor**. That task will not install host dependencies.
