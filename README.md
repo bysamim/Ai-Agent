@@ -39,6 +39,7 @@ established incrementally.
 - [API foundation](docs/backend/API_FOUNDATION.md)
 - [Worker foundation](docs/backend/WORKER_FOUNDATION.md)
 - [Dashboard workspace](docs/frontend/DASHBOARD_WORKSPACE.md)
+- [Dashboard shell and health integration](docs/frontend/DASHBOARD_SHELL.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)

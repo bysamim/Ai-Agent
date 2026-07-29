@@ -4,21 +4,19 @@ import { describe, expect, it } from "vitest";
 import HomePage from "./page";
 
 describe("HomePage", () => {
-  it("presents the dashboard foundation status accessibly", () => {
+  it("presents the dashboard shell while health loads", () => {
     render(<HomePage />);
 
     expect(screen.getByRole("main")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Your AI-OS dashboard is ready.",
+        name: "Your local intelligence workspace.",
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Frontend foundation operational"),
+      screen.getByRole("navigation", { name: "Primary navigation" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/frontend workspace is installed, typed, tested/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Checking")).toBeInTheDocument();
   });
 });

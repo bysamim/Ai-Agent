@@ -683,9 +683,123 @@ locked, strictly typed, tested Next.js App Router workspace.
 build(dashboard): bootstrap locked Next.js workspace
 ```
 
-### Next proposed task — M1-S3-T2
+### Task M1-S3-T2 — Dashboard health and design foundation
 
-Add the shadcn/ui foundation, semantic design tokens, responsive and accessible
-application shell, and a typed API health client with loading/error states and
-accessibility tests. No full dashboard modules will be added. This task requires
-owner approval before implementation.
+**Status:** Complete
+
+**Objective:** Establish a responsive, accessible dashboard shell with
+source-owned shadcn/ui primitives and safe server-side API health integration.
+
+**Files created:**
+
+- `apps/dashboard/components.json`
+- `apps/dashboard/src/app/error.tsx`
+- `apps/dashboard/src/app/error.test.tsx`
+- `apps/dashboard/src/app/loading.tsx`
+- `apps/dashboard/src/app/loading.test.tsx`
+- `apps/dashboard/src/components/app-shell.tsx`
+- `apps/dashboard/src/components/app-shell.test.tsx`
+- `apps/dashboard/src/components/health/api-health-panel.tsx`
+- `apps/dashboard/src/components/health/health-status-card.tsx`
+- `apps/dashboard/src/components/health/health-status-card.test.tsx`
+- `apps/dashboard/src/components/ui/badge.tsx`
+- `apps/dashboard/src/components/ui/button.tsx`
+- `apps/dashboard/src/components/ui/button.test.tsx`
+- `apps/dashboard/src/components/ui/card.tsx`
+- `apps/dashboard/src/config/server.ts`
+- `apps/dashboard/src/config/server.test.ts`
+- `apps/dashboard/src/lib/api/health.ts`
+- `apps/dashboard/src/lib/api/health.test.ts`
+- `apps/dashboard/src/lib/utils.ts`
+- `apps/dashboard/src/lib/utils.test.ts`
+- `docs/frontend/DASHBOARD_SHELL.md`
+
+**Files modified:**
+
+- `.env.example`
+- `README.md`
+- `Task.md`
+- `apps/dashboard/package.json`
+- `apps/dashboard/src/app/globals.css`
+- `apps/dashboard/src/app/page.tsx`
+- `apps/dashboard/src/app/page.test.tsx`
+- `apps/dashboard/src/test/setup.ts`
+- `apps/dashboard/vitest.config.ts`
+- `pnpm-lock.yaml`
+
+**Locked dependencies added:**
+
+- Radix Slot 1.3.3
+- Class Variance Authority 0.7.1
+- clsx 2.1.1
+- Lucide React 1.27.0
+- Tailwind Merge 3.6.0
+- Tailwind animation utilities 1.4.0
+- Zod 4.4.3
+- axe-core 4.12.1 as a development-only accessibility engine
+
+**Implementation summary:**
+
+1. Added CLI-compatible shadcn/ui configuration for Tailwind v4, RSC,
+   TypeScript, Lucide, CSS variables, and repository aliases.
+2. Added source-owned Badge, Button, and Card primitives with composable typed
+   variants.
+3. Added semantic light/dark design tokens, visible focus behavior, selection
+   color, and reduced-motion handling.
+4. Built a responsive shell with skip navigation, primary navigation, status
+   header, one main landmark, and labelled content regions.
+5. Kept future modules visibly deferred without presenting non-functional
+   controls as working links.
+6. Added a server-only API URL policy that accepts explicit loopback HTTP and
+   rejects remote hosts, credentials, query strings, and fragments.
+7. Added a bounded, uncached liveness adapter with Zod contract validation and
+   safe transport, HTTP, and contract error classification.
+8. Added streamed loading, online, offline, and route failure states that do not
+   rely on color alone.
+9. Made the overview dynamically server-rendered so liveness is evaluated per
+   request rather than captured during builds.
+10. Added unit, component, integration-style, retry, semantic, and automated
+    accessibility tests.
+
+**Acceptance criteria:**
+
+- [x] shadcn generation policy matches Tailwind v4 and the source aliases.
+- [x] UI primitives are source-owned, reusable, and strictly typed.
+- [x] The shell is responsive and uses semantic landmarks and headings.
+- [x] Keyboard users receive skip navigation and visible focus indication.
+- [x] Reduced-motion preferences are respected.
+- [x] API configuration remains server-only and loopback-restricted.
+- [x] Health fetches are bounded, uncached, and runtime validated.
+- [x] Loading, online, offline, and route-error states are explicit and safe.
+- [x] Automated axe checks report no detectable violations.
+- [x] No full dashboard module, authentication, analytics, or browser runtime
+      was introduced.
+
+**Validation:**
+
+- Frozen lockfile installation passed.
+- Prettier, ESLint, and strict TypeScript passed.
+- Vitest: 28 tests passed across 9 files.
+- Frontend measured coverage: 100% statements, branches, functions, and lines.
+- Axe found no detectable shell or route-error accessibility violations.
+- Next.js production build compiled the overview as an on-demand dynamic route.
+- Real FastAPI + production Next.js loopback smoke test rendered `Online`,
+  `aios-api`, and the dashboard heading.
+- Production dependency audit found no known vulnerabilities.
+- Python gate: 59 tests passed with 100% statement and branch coverage.
+- Frontend dependencies consume approximately 564 MB; production output
+  consumes approximately 7.1 MB.
+
+**Commit message:**
+
+```text
+feat(dashboard): add accessible application shell
+```
+
+### Next proposed task — M1-S4-T1
+
+Select and install an approved Apple Silicon container runtime, then add a
+pinned PostgreSQL/pgvector Compose service with an internal network, durable
+volume, health check, least-privilege roles, safe local configuration, tests,
+and lifecycle documentation. This changes the host and creates durable local
+state, so it requires explicit owner approval.
