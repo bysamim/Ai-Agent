@@ -6,6 +6,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
     "aios-api",
     "aios-core",
+    "aios-database",
     "aios-worker",
 ]
 
@@ -24,10 +25,11 @@ package = false
 [tool.uv.sources]
 aios-api = { workspace = true }
 aios-core = { workspace = true }
+aios-database = { workspace = true }
 aios-worker = { workspace = true }
 
 [tool.uv.workspace]
-members = ["apps/api", "apps/worker", "packages/core"]
+members = ["apps/api", "apps/worker", "infrastructure/database", "packages/core"]
 
 [tool.ruff]
 target-version = "py313"
@@ -38,7 +40,7 @@ extend-exclude = [".venv"]
 select = ["B", "E", "F", "I", "RUF", "UP"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["aios_api", "aios_core", "aios_worker"]
+known-first-party = ["aios_api", "aios_core", "aios_database", "aios_worker"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -50,7 +52,13 @@ strict = true
 pretty = true
 show_error_codes = true
 warn_unreachable = true
-files = ["apps/api/src", "apps/worker/src", "packages/core/src", "tests"]
+files = [
+    "apps/api/src",
+    "apps/worker/src",
+    "infrastructure/database/src",
+    "packages/core/src",
+    "tests",
+]
 
 [tool.pytest.ini_options]
 addopts = [
@@ -58,14 +66,18 @@ addopts = [
     "--strict-markers",
     "--cov=aios_api",
     "--cov=aios_core",
+    "--cov=aios_database",
     "--cov=aios_worker",
     "--cov-report=term-missing",
 ]
 testpaths = ["tests"]
+markers = [
+    "database: requires the approved local PostgreSQL service",
+]
 
 [tool.coverage.run]
 branch = true
-source = ["aios_api", "aios_core", "aios_worker"]
+source = ["aios_api", "aios_core", "aios_database", "aios_worker"]
 
 [tool.coverage.report]
 fail_under = 95

@@ -155,7 +155,8 @@ clients. Exact versions are recorded in `uv.lock`.
 ## Future improvements
 
 - Authentication/session and CSRF boundary
-- PostgreSQL readiness adapter
+- Database readiness is now available through the injected PostgreSQL adapter;
+  automatic production composition remains part of the service lifecycle task.
 - Structured logging and resource telemetry
 - Rate, body-size, timeout, and security-header middleware
 - Generated TypeScript client from the OpenAPI contract

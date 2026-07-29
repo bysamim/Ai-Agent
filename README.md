@@ -41,6 +41,7 @@ established incrementally.
 - [Dashboard workspace](docs/frontend/DASHBOARD_WORKSPACE.md)
 - [Dashboard shell and health integration](docs/frontend/DASHBOARD_SHELL.md)
 - [PostgreSQL and pgvector foundation](docs/database/POSTGRESQL_FOUNDATION.md)
+- [Persistence and migration foundation](docs/database/PERSISTENCE_AND_MIGRATIONS.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)

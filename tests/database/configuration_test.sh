@@ -5,6 +5,7 @@ set -euo pipefail
 repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 compose_file="${repository_root}/deployment/database/compose.yaml"
 init_file="${repository_root}/deployment/database/init/00-initialize.sh"
+migration_file="${repository_root}/infrastructure/database/migrations/versions/0001_database_baseline.py"
 
 assert_contains() {
   local pattern="$1"
@@ -28,6 +29,8 @@ assert_contains 'healthcheck:' "${compose_file}"
 assert_contains 'CREATE EXTENSION IF NOT EXISTS vector' "${init_file}"
 assert_contains 'NOBYPASSRLS' "${init_file}"
 assert_contains 'REVOKE CREATE ON SCHEMA public FROM PUBLIC' "${init_file}"
+assert_contains 'CREATE SCHEMA aios_system AUTHORIZATION aios_owner' "${migration_file}"
+assert_contains 'DROP SCHEMA aios_system' "${migration_file}"
 
 if grep -Eqi '(password|secret)[[:space:]]*[:=][[:space:]]*["'\'']?[[:alnum:]]{16,}' "${compose_file}" "${init_file}"; then
   printf 'Potential literal credential found in database configuration.\n' >&2
@@ -36,6 +39,7 @@ fi
 
 bash -n \
   "${repository_root}"/deployment/database/init/00-initialize.sh \
-  "${repository_root}"/scripts/database/*.sh
+  "${repository_root}"/scripts/database/*.sh \
+  "${repository_root}"/scripts/check-database.sh
 
 printf 'database configuration tests passed\n'

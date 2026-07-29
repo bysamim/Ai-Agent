@@ -879,9 +879,114 @@ a secure, reproducible local PostgreSQL 17 and pgvector 0.8.2 service.
 build(database): add local PostgreSQL pgvector service
 ```
 
-### Next proposed task — M1-S4-T2
+### Task M1-S4-T2 — SQLAlchemy and Alembic foundation
 
-Add SQLAlchemy 2 and psycopg 3 engine, session, and transaction adapters;
-Alembic naming conventions and a base migration; database readiness reporting;
-and real PostgreSQL integration tests. This task adds runtime dependencies and
-evolves durable schema state, so it requires explicit owner approval.
+**Status:** Complete
+
+**Objective:** Establish typed, resource-bounded PostgreSQL access,
+transaction management, reversible schema migrations, API readiness
+integration, and real-database validation.
+
+**Files created:**
+
+- `docs/database/PERSISTENCE_AND_MIGRATIONS.md`
+- `infrastructure/database/pyproject.toml`
+- `infrastructure/database/alembic.ini`
+- `infrastructure/database/migrations/env.py`
+- `infrastructure/database/migrations/script.py.mako`
+- `infrastructure/database/migrations/versions/0001_database_baseline.py`
+- `infrastructure/database/src/aios_database/__init__.py`
+- `infrastructure/database/src/aios_database/config.py`
+- `infrastructure/database/src/aios_database/engine.py`
+- `infrastructure/database/src/aios_database/metadata.py`
+- `infrastructure/database/src/aios_database/readiness.py`
+- `infrastructure/database/src/aios_database/transaction.py`
+- `apps/api/src/aios_api/adapters/__init__.py`
+- `apps/api/src/aios_api/adapters/database_readiness.py`
+- `scripts/database/migrate.sh`
+- `scripts/database/check-persistence.sh`
+- `tests/integration/database/__init__.py`
+- `tests/integration/database/test_persistence.py`
+- `tests/unit/database/__init__.py`
+- `tests/unit/database/test_config.py`
+- `tests/unit/database/test_engine.py`
+- `tests/unit/database/test_metadata.py`
+- `tests/unit/database/test_readiness.py`
+- `tests/unit/database/test_transaction.py`
+- `tests/unit/api/test_database_readiness.py`
+
+**Files modified:**
+
+- `.env.example`
+- `README.md`
+- `Task.md`
+- `apps/api/pyproject.toml`
+- `docs/backend/API_FOUNDATION.md`
+- `pyproject.toml`
+- `scripts/check-database.sh`
+- `tests/database/configuration_test.sh`
+- `uv.lock`
+
+**Locked dependencies added:**
+
+- SQLAlchemy 2.0.51
+- psycopg and psycopg-binary 3.3.4
+- Alembic 1.18.5
+- Greenlet 3.5.4
+- Mako 1.3.12
+
+**Implementation summary:**
+
+1. Added a dedicated `aios-database` workspace infrastructure package.
+2. Added immutable loopback-only, secret-file-backed database settings.
+3. Constructed structured redacted URLs without password interpolation.
+4. Added a lazy async engine with bounded pool, connection, statement, and
+   recycling limits.
+5. Added typed async session factories and atomic transaction scopes.
+6. Added deterministic SQLAlchemy constraint and index naming conventions.
+7. Added a bounded readiness probe and API contract adapter.
+8. Configured Alembic to migrate as `aios_migrator` while assuming the
+   non-login `aios_owner` role.
+9. Added a reversible baseline that owns the `aios_system` schema correctly.
+10. Added opt-in real PostgreSQL tests with guaranteed test-table cleanup.
+
+**Acceptance criteria:**
+
+- [x] Persistence infrastructure is independently packaged.
+- [x] Imports and engine creation perform no network connection.
+- [x] Settings validate loopback and owner-only secret files.
+- [x] Passwords and credential-bearing URLs are excluded from diagnostics.
+- [x] Engine pools and database timeouts are resource-bounded.
+- [x] Transactions commit, roll back, and close deterministically.
+- [x] Constraint names are stable and migration-friendly.
+- [x] Database readiness maps safely into the API health contract.
+- [x] Migrations create objects as `aios_owner`, not the login role.
+- [x] Baseline upgrade and downgrade are reversible.
+- [x] Real PostgreSQL tests cover migrations, ownership, pgvector, readiness,
+  commit, rollback, and cleanup.
+
+**Validation:**
+
+- Frozen dependency resolution contains 44 packages.
+- Ruff formatting and linting passed.
+- Strict mypy passed across 59 source and test files.
+- Python gate: 79 tests passed, 2 explicit database tests skipped, with 100%
+  statement and branch coverage.
+- Real PostgreSQL gate: 2 integration tests passed.
+- Alembic downgrade to base, clean upgrade to head, and current revision
+  inspection passed.
+- Current revision is `0001_database_baseline (head)`.
+- Static Compose, migration policy, secret, and shell syntax checks passed.
+
+**Commit message:**
+
+```text
+feat(database): establish persistence and migrations
+```
+
+### Next proposed task — M1-S5-T1
+
+Define structured JSON logging, correlation propagation, redaction, safe build
+metadata, dependency diagnostics, and resource telemetry interfaces across the
+API, worker, and database adapters. This changes cross-service operational
+contracts and requires explicit owner approval.
