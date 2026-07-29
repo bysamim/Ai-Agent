@@ -261,6 +261,78 @@ docs: complete platform bootstrap specification
 
 ### Milestone 0 exit decision
 
-Milestone 0 is engineering-complete. The next action requires explicit approval
-to close Milestone 0 and start **M1-S1-T1: Git identity and prerequisite
-doctor**. That task will not install host dependencies.
+Milestone 0 is complete. The owner approved the transition to Milestone 1.
+
+## Milestone 1 — Repository and Core Platform
+
+### Task M1-S1-T1 — Git identity and prerequisite doctor
+
+**Status:** Complete
+
+**Objective:** Establish verified repository-local commit identity, runtime
+version policies, and a non-mutating prerequisite diagnostic before installing
+host or project dependencies.
+
+**Files created:**
+
+- `.python-version`
+- `.node-version`
+- `scripts/doctor.sh`
+- `tests/scripts/doctor_test.sh`
+- `docs/setup/PREREQUISITES.md`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+- `docs/roadmap/MILESTONE_0_EXIT_REVIEW.md`
+
+**Repository configuration:**
+
+- Git name: `Samim Hoque`
+- Git email: `219878537+BySamim@users.noreply.github.com`
+- Scope: this repository only
+
+**Implementation summary:**
+
+1. Verified GitHub public identity metadata and configured an ID-based no-reply
+   author identity without changing global Git settings.
+2. Pinned Python 3.13 and Node 24 runtime policies.
+3. Added a read-only doctor with repository and bootstrap profiles.
+4. Added tests for repository readiness, current bootstrap state, and invalid
+   profile handling.
+5. Documented current tool inventory, phased installation, approval, rollback,
+   and system-Python protection.
+6. Recorded owner approval and closed Milestone 0.
+
+**Acceptance criteria:**
+
+- [x] Git identity is deliberate, private, and repository-scoped.
+- [x] Python and Node runtime policies are committed.
+- [x] The doctor makes no host or repository changes.
+- [x] Repository-only readiness passes without external packages.
+- [x] Missing bootstrap dependencies produce actionable failure.
+- [x] Doctor tests cover success, current host state, and invalid input.
+- [x] System Python remains untouched.
+- [x] No package or host dependency was installed.
+
+**Validation:**
+
+- `AIOS_DOCTOR_PROFILE=repository ./scripts/doctor.sh`
+- `./tests/scripts/doctor_test.sh`
+- `bash -n scripts/doctor.sh tests/scripts/doctor_test.sh`
+- Documentation link, required-section, whitespace, and secret-pattern checks
+- Git configuration verification
+
+**Commit message:**
+
+```text
+chore: define local development prerequisites
+```
+
+### Next proposed task — M1-S1-T2
+
+Install uv, provision uv-managed CPython 3.13, and bootstrap the locked Python
+workspace with Ruff, mypy, pytest, initial package boundaries, and smoke tests.
+This changes the host and downloads dependencies, so it requires explicit
+approval.

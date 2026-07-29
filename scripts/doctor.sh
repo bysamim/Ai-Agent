@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+profile="${AIOS_DOCTOR_PROFILE:-bootstrap}"
+failures=0
+
+pass() {
+  printf 'PASS  %s\n' "$1"
+}
+
+warn() {
+  printf 'WARN  %s\n' "$1"
+}
+
+fail() {
+  printf 'FAIL  %s\n' "$1"
+  failures=$((failures + 1))
+}
+
+version_line() {
+  "$@" 2>&1 | head -n 1
+}
+
+require_command() {
+  local command_name="$1"
+  local label="$2"
+
+  if command -v "$command_name" >/dev/null 2>&1; then
+    pass "${label}: $(version_line "$command_name" --version)"
+  else
+    fail "${label}: not installed"
+  fi
+}
+
+require_major_version() {
+  local command_name="$1"
+  local expected_major="$2"
+  local label="$3"
+  local raw_version
+  local normalized_version
+  local actual_major
+
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    fail "${label}: not installed (expected major ${expected_major})"
+    return
+  fi
+
+  raw_version="$(version_line "$command_name" --version)"
+  normalized_version="${raw_version#v}"
+  actual_major="${normalized_version%%.*}"
+
+  if [[ "$actual_major" == "$expected_major" ]]; then
+    pass "${label}: ${raw_version}"
+  else
+    fail "${label}: ${raw_version} (expected major ${expected_major})"
+  fi
+}
+
+check_pin() {
+  local path="$1"
+  local expected="$2"
+
+  if [[ ! -f "$path" ]]; then
+    fail "${path}: missing"
+    return
+  fi
+
+  local value
+  value="$(tr -d '[:space:]' < "$path")"
+  if [[ "$value" == "$expected" ]]; then
+    pass "${path}: ${value}"
+  else
+    fail "${path}: ${value:-empty} (expected ${expected})"
+  fi
+}
+
+printf 'AI-OS prerequisite doctor\n'
+printf 'Profile: %s\n' "$profile"
+printf 'Architecture: %s\n' "$(uname -m)"
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  pass "Operating system: macOS"
+else
+  fail "Operating system: expected macOS, found $(uname -s)"
+fi
+
+require_command git "Git"
+check_pin ".python-version" "3.13"
+check_pin ".node-version" "24"
+
+if [[ "$profile" == "repository" ]]; then
+  if [[ "$failures" -eq 0 ]]; then
+    printf 'READY Repository prerequisites are valid.\n'
+    exit 0
+  fi
+
+  printf 'NOT READY %d repository prerequisite(s) failed.\n' "$failures"
+  exit 1
+fi
+
+if [[ "$profile" != "bootstrap" ]]; then
+  fail "Unknown profile: ${profile}"
+else
+  require_command brew "Homebrew"
+  require_command uv "uv"
+  require_major_version python3 13 "Python"
+  require_major_version node 24 "Node.js"
+  require_major_version pnpm 10 "pnpm"
+  require_command docker "Docker"
+
+  if command -v ollama >/dev/null 2>&1; then
+    pass "Ollama: $(version_line ollama --version)"
+  else
+    warn "Ollama: deferred until the model gateway milestone"
+  fi
+fi
+
+if [[ "$failures" -eq 0 ]]; then
+  printf 'READY Bootstrap prerequisites are valid.\n'
+  exit 0
+fi
+
+printf 'NOT READY %d bootstrap prerequisite(s) failed.\n' "$failures"
+printf 'No changes were made. Follow docs/setup/PREREQUISITES.md one task at a time.\n'
+exit 1

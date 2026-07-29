@@ -73,10 +73,10 @@ gates.
 
 - [x] Documentation validation passes.
 - [x] Repository is synchronized with the private remote.
-- [ ] Owner approves Milestone 0 closure and Milestone 1 start.
+- [x] Owner approves Milestone 0 closure and Milestone 1 start.
 
-Milestone 0 is **engineering-complete, pending owner approval of the exit
-decision**.
+Milestone 0 is **complete**. The owner approved the transition to Milestone 1,
+and M1-S1-T1 began on 2026-07-29.
 
 ## Testing strategy
 
