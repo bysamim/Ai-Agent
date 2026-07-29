@@ -1,0 +1,50 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# JavaScript / Next.js
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Local databases and runtime state
+*.db
+*.sqlite
+*.sqlite3
+data/
+storage/
+uploads/
+artifacts/
+models/
+logs/
+
+# Playwright and browser state
+playwright-report/
+test-results/
+.auth/
+browser-data/
+
+# IDE and operating system
+.DS_Store
+.idea/
+.vscode/
+
+# Build and temporary files
+dist/
+build/
+tmp/
+*.log

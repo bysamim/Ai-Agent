@@ -1,0 +1,70 @@
+# Local AI Operating System
+
+A production-oriented, local-first platform for running personal AI agents,
+knowledge workflows, automation, and future voice and streaming capabilities on
+Apple Silicon.
+
+The project is currently in **Milestone 0: Architecture and Engineering
+Foundation**. Application implementation has not started. The architecture is
+being specified before dependencies and runtime code are introduced.
+
+## Design goals
+
+- Local execution and data ownership by default
+- Modular agents built on shared, reusable capabilities
+- Clean architecture with replaceable infrastructure adapters
+- PostgreSQL and pgvector as the durable system of record
+- Streaming APIs and observable background workflows
+- Resource-aware operation on a 16 GB M1 MacBook Air
+- A migration path to remote workers and cloud services without rewriting core
+  business logic
+
+## Documentation
+
+- [Product requirements](docs/product/PRODUCT_REQUIREMENTS.md)
+- [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
+- [Module boundaries](docs/architecture/MODULE_BOUNDARIES.md)
+- [Technology decisions](docs/architecture/TECHNOLOGY_DECISIONS.md)
+- [Engineering standards](docs/standards/ENGINEERING_STANDARDS.md)
+- [Master roadmap](docs/roadmap/MASTER_ROADMAP.md)
+- [Current task](Task.md)
+
+## Planned repository layout
+
+```text
+.
+├── apps/
+│   ├── api/                 # FastAPI composition and transport layer
+│   ├── dashboard/           # Next.js application
+│   └── worker/              # Background workflow process
+├── packages/
+│   ├── ai_engine/           # Model gateway and inference policies
+│   ├── agents/              # Agent definitions and registry
+│   ├── automation/          # Automation and browser capabilities
+│   ├── core/                # Domain types, ports, and shared policies
+│   ├── knowledge/           # Ingestion, parsing, indexing, and RAG
+│   ├── memory/              # Memory lifecycle and retrieval
+│   ├── plugins/             # Plugin contracts and discovery
+│   ├── prompts/             # Versioned prompt assets
+│   ├── streaming/           # Event and token-stream abstractions
+│   ├── voice/               # Future speech adapters
+│   └── workflows/           # LangGraph workflow definitions
+├── infrastructure/
+│   ├── database/            # SQLAlchemy adapters and migrations
+│   ├── model_runtime/       # Ollama adapters
+│   ├── observability/       # Logging, metrics, and tracing setup
+│   └── storage/             # Local artifact storage adapters
+├── tests/                   # Cross-package integration and system tests
+├── deployment/              # Docker and future deployment manifests
+├── scripts/                 # Repeatable developer and operations commands
+├── docs/                    # Product and engineering documentation
+└── config/                  # Non-secret configuration profiles
+```
+
+This layout is a documented target, not a claim that these directories have
+already been implemented.
+
+## Status
+
+See [Task.md](Task.md) for the completed task, acceptance evidence, and the next
+proposed task. New milestones begin only after explicit approval.
