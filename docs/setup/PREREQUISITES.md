@@ -25,9 +25,9 @@ Audited on 2026-07-29:
 |---|---|---|
 | Git | Current | Apple Git 2.50.1 |
 | Repository identity | Current | `Samim Hoque` with GitHub ID-based no-reply email |
-| CPython 3.13 | M1-S1-T2 | Missing |
-| uv | M1-S1-T2 | Missing |
-| Homebrew | M1-S1-T2 prerequisite | Missing |
+| CPython 3.13 | M1-S1-T2 | uv-managed 3.13.14 |
+| uv | M1-S1-T2 | 0.12.0, Apple Silicon |
+| Homebrew | Optional host package manager | Missing; not required for Python workspace |
 | Node.js 24 LTS | M1-S3-T1 | Missing |
 | pnpm 10 | M1-S3-T1 | Missing |
 | Docker/Compose | M1-S4-T1 | Missing |
@@ -89,8 +89,9 @@ Future manifests and lockfiles are created in their owning bootstrap tasks.
 ## Dependencies
 
 The doctor uses macOS/Bash utilities only and requires no package installation.
-Future prerequisites are Homebrew, uv, CPython 3.13, Node 24, pnpm 10, and a
-Docker Compose-compatible runtime.
+Future prerequisites are Node 24, pnpm 10, and a Docker Compose-compatible
+runtime. Homebrew remains optional because uv uses its official standalone
+distribution.
 
 ## Implementation plan
 

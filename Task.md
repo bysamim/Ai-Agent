@@ -330,9 +330,86 @@ host or project dependencies.
 chore: define local development prerequisites
 ```
 
-### Next proposed task — M1-S1-T2
+### Task M1-S1-T2 — Locked Python workspace
 
-Install uv, provision uv-managed CPython 3.13, and bootstrap the locked Python
-workspace with Ruff, mypy, pytest, initial package boundaries, and smoke tests.
-This changes the host and downloads dependencies, so it requires explicit
-approval.
+**Status:** Complete
+
+**Objective:** Install an isolated Python toolchain and establish a reproducible,
+strictly typed, tested workspace without modifying macOS Python or introducing
+application frameworks.
+
+**Files created:**
+
+- `pyproject.toml`
+- `uv.lock`
+- `packages/core/pyproject.toml`
+- `packages/core/src/aios_core/__init__.py`
+- `tests/unit/core/test_package.py`
+- `scripts/check-python.sh`
+- `docs/setup/PYTHON_WORKSPACE.md`
+
+**Files modified:**
+
+- `.gitignore`
+- `README.md`
+- `Task.md`
+- `docs/setup/PREREQUISITES.md`
+- `scripts/doctor.sh`
+
+**Host changes:**
+
+- Installed uv 0.12.0 to `~/.local/bin`.
+- Installed uv-managed CPython 3.13.14.
+- Created the ignored repository-local `.venv`.
+- macOS `/usr/bin/python3` remains Python 3.9.6 and was not modified.
+
+**Implementation summary:**
+
+1. Downloaded and inspected uv's official HTTPS installer before execution.
+2. Verified the installed uv executable is native Apple Silicon.
+3. Provisioned CPython 3.13.14 through uv.
+4. Created one uv workspace with a framework-free `aios-core` member.
+5. Locked Ruff, mypy, pytest, pytest-cov, build, and transitive dependencies.
+6. Configured Ruff formatting/linting, strict mypy, strict pytest, branch
+   coverage, and an initial 100% package-boundary threshold.
+7. Added a complete non-mutating Python check script and smoke test.
+8. Updated the doctor to inspect uv-managed Python and treat Homebrew as
+   optional.
+
+**Acceptance criteria:**
+
+- [x] uv and managed CPython are native Apple Silicon installations.
+- [x] Python 3.13 is selected from `.python-version`.
+- [x] System Python remains unchanged.
+- [x] Frozen synchronization succeeds from `uv.lock`.
+- [x] The core package installs and imports through workspace metadata.
+- [x] Ruff format and lint pass.
+- [x] Strict mypy passes.
+- [x] pytest passes with 100% branch coverage for the initial package.
+- [x] The core package has no runtime framework dependency.
+- [x] FastAPI, database, AI, agent, and workflow dependencies were not added.
+
+**Validation:**
+
+- `uv lock --check`
+- `uv sync --locked --all-packages`
+- `./scripts/check-python.sh`
+- `./tests/scripts/doctor_test.sh`
+- Managed Python: 3.13.14
+- System Python: 3.9.6
+- 1 unit test passed; 100% branch coverage
+- Ruff: 31 files formatted and lint-clean
+- mypy: 2 source files checked with no issues
+
+**Commit message:**
+
+```text
+build: bootstrap locked Python workspace
+```
+
+### Next proposed task — M1-S2-T1
+
+Create the FastAPI health vertical slice with typed settings, composition root,
+structured error responses, correlation IDs, liveness/readiness endpoints,
+OpenAPI validation, and tests. This adds locked runtime dependencies but makes
+no additional host installation.

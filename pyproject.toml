@@ -1,0 +1,65 @@
+[project]
+name = "ai-os-workspace"
+version = "0.1.0"
+description = "Local-first modular AI operating system"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "aios-core",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18,<2",
+    "pytest>=8.4,<10",
+    "pytest-cov>=6,<8",
+    "ruff>=0.12,<1",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+aios-core = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/core"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["aios_core"]
+
+[tool.ruff.format]
+docstring-code-format = true
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+pretty = true
+show_error_codes = true
+warn_unreachable = true
+files = ["packages/core/src", "tests"]
+
+[tool.pytest.ini_options]
+addopts = [
+    "--strict-config",
+    "--strict-markers",
+    "--cov=aios_core",
+    "--cov-report=term-missing",
+]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["aios_core"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true

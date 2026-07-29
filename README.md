@@ -35,6 +35,7 @@ being specified before dependencies and runtime code are introduced.
 - [Data lifecycle and recovery](docs/data/DATA_LIFECYCLE.md)
 - [Bootstrap specification](docs/bootstrap/BOOTSTRAP_SPECIFICATION.md)
 - [Local prerequisites](docs/setup/PREREQUISITES.md)
+- [Python workspace](docs/setup/PYTHON_WORKSPACE.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)

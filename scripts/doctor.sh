@@ -57,6 +57,29 @@ require_major_version() {
   fi
 }
 
+require_uv_python() {
+  local expected_minor="$1"
+  local python_path
+  local raw_version
+
+  if ! command -v uv >/dev/null 2>&1; then
+    fail "Python: cannot inspect managed Python ${expected_minor} without uv"
+    return
+  fi
+
+  if ! python_path="$(uv python find "$expected_minor" 2>/dev/null)"; then
+    fail "Python: uv-managed Python ${expected_minor} is not installed"
+    return
+  fi
+
+  raw_version="$(version_line "$python_path" --version)"
+  if [[ "$raw_version" == "Python ${expected_minor}."* ]]; then
+    pass "Python: ${raw_version} (${python_path})"
+  else
+    fail "Python: ${raw_version} (expected ${expected_minor}.x)"
+  fi
+}
+
 check_pin() {
   local path="$1"
   local expected="$2"
@@ -102,9 +125,13 @@ fi
 if [[ "$profile" != "bootstrap" ]]; then
   fail "Unknown profile: ${profile}"
 else
-  require_command brew "Homebrew"
+  if command -v brew >/dev/null 2>&1; then
+    pass "Homebrew: $(version_line brew --version)"
+  else
+    warn "Homebrew: optional and not installed"
+  fi
   require_command uv "uv"
-  require_major_version python3 13 "Python"
+  require_uv_python "3.13"
   require_major_version node 24 "Node.js"
   require_major_version pnpm 10 "pnpm"
   require_command docker "Docker"
