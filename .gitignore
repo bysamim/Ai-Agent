@@ -22,6 +22,8 @@ node_modules/
 out/
 coverage/
 *.tsbuildinfo
+.pnpm-store/
+/apps/dashboard/next-env.d.ts
 
 # Local databases and runtime state
 *.db

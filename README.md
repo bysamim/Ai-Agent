@@ -4,9 +4,9 @@ A production-oriented, local-first platform for running personal AI agents,
 knowledge workflows, automation, and future voice and streaming capabilities on
 Apple Silicon.
 
-The project is currently in **Milestone 0: Architecture and Engineering
-Foundation**. Application implementation has not started. The architecture is
-being specified before dependencies and runtime code are introduced.
+The project is currently in **Milestone 1: Platform Bootstrap**. The API and
+worker foundations are implemented, and the dashboard workspace is being
+established incrementally.
 
 ## Design goals
 
@@ -38,6 +38,7 @@ being specified before dependencies and runtime code are introduced.
 - [Python workspace](docs/setup/PYTHON_WORKSPACE.md)
 - [API foundation](docs/backend/API_FOUNDATION.md)
 - [Worker foundation](docs/backend/WORKER_FOUNDATION.md)
+- [Dashboard workspace](docs/frontend/DASHBOARD_WORKSPACE.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)
@@ -77,8 +78,8 @@ being specified before dependencies and runtime code are introduced.
 └── config/                  # Non-secret configuration profiles
 ```
 
-This layout is a documented target, not a claim that these directories have
-already been implemented.
+This layout is the target architecture. The API, worker, core package, and
+dashboard workspace portions are now implemented.
 
 ## Status
 

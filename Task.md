@@ -590,9 +590,102 @@ cancellation-safe cleanup, and safe execution context.
 feat(worker): establish background process foundation
 ```
 
-### Next proposed task — M1-S3-T1
+### Task M1-S3-T1 — Node/pnpm and Next.js workspace
 
-Install and pin Node.js 24 LTS and pnpm 10, then create the locked Next.js App
-Router workspace with strict TypeScript, Tailwind CSS, ESLint, Prettier, Vitest,
-Testing Library, and an initial smoke test. This changes the host and downloads
-frontend dependencies, so it requires explicit approval.
+**Status:** Complete
+
+**Objective:** Install the approved native frontend runtime and establish a
+locked, strictly typed, tested Next.js App Router workspace.
+
+**Files created:**
+
+- `package.json`
+- `pnpm-workspace.yaml`
+- `pnpm-lock.yaml`
+- `apps/dashboard/package.json`
+- `apps/dashboard/next.config.ts`
+- `apps/dashboard/postcss.config.mjs`
+- `apps/dashboard/eslint.config.mjs`
+- `apps/dashboard/prettier.config.mjs`
+- `apps/dashboard/.prettierignore`
+- `apps/dashboard/tsconfig.json`
+- `apps/dashboard/vitest.config.ts`
+- `apps/dashboard/src/app/globals.css`
+- `apps/dashboard/src/app/layout.tsx`
+- `apps/dashboard/src/app/page.tsx`
+- `apps/dashboard/src/app/page.test.tsx`
+- `apps/dashboard/src/test/setup.ts`
+- `docs/frontend/DASHBOARD_WORKSPACE.md`
+- `scripts/check-frontend.sh`
+
+**Files modified:**
+
+- `.gitignore`
+- `README.md`
+- `Task.md`
+- `docs/setup/PREREQUISITES.md`
+
+**Host changes:**
+
+- Installed official Node.js 24.18.1 for macOS arm64 under
+  `~/.local/node-v24.18.1` after SHA-256 verification.
+- Added user-local executable links without modifying macOS system runtimes.
+- Activated pnpm 10.34.5 through Node's bundled Corepack.
+- Installed an ignored 540 MB repository-local frontend dependency tree.
+
+**Implementation summary:**
+
+1. Verified the official Apple Silicon Node archive against Node.js's published
+   checksum manifest.
+2. Pinned Node 24 and exact pnpm 10.34.5 toolchain policies.
+3. Added a two-package pnpm workspace with a committed frozen lockfile.
+4. Added Next.js 16 App Router, React 19, and Tailwind CSS 4.
+5. Enforced strict TypeScript, Next.js Core Web Vitals linting, and Prettier.
+6. Added Vitest, Testing Library, jsdom, and 95% global coverage thresholds.
+7. Added a minimal semantic dashboard page and behavior-focused smoke test.
+8. Added a single frontend quality script and complete setup/rollback docs.
+9. Added a 24-hour dependency maturity window and explicit native build-script
+   policy.
+10. Overrode vulnerable framework transitive dependencies with patched PostCSS
+    and Sharp releases and added a production advisory gate.
+
+**Acceptance criteria:**
+
+- [x] Node.js is version 24.18.1 and native arm64.
+- [x] pnpm is exactly 10.34.5 and selected by the repository manifest.
+- [x] Frozen dependency installation succeeds from `pnpm-lock.yaml`.
+- [x] Dashboard uses Next.js App Router and React Server Components by default.
+- [x] Strict TypeScript, ESLint, Prettier, and Tailwind CSS are configured.
+- [x] Vitest and Testing Library execute an accessible component smoke test.
+- [x] Coverage meets the configured 95% thresholds.
+- [x] The optimized production build succeeds.
+- [x] Python quality checks remain green.
+- [x] Production dependencies have no known high-severity advisory.
+- [x] No shadcn/ui, API client, state manager, browser, AI, or cloud dependency
+      was introduced.
+
+**Validation:**
+
+- Frozen pnpm install completed with 457 packages.
+- Prettier check passed.
+- ESLint completed with zero warnings.
+- TypeScript completed with no errors.
+- Vitest: 1 test passed; measured coverage 100%.
+- Next.js production build compiled and statically generated `/`.
+- Production dependency audit found no known vulnerabilities.
+- Python gate: 59 tests passed with 100% statement and branch coverage.
+- Frontend dependencies consume approximately 540 MB; production output
+  consumes approximately 5.2 MB.
+
+**Commit message:**
+
+```text
+build(dashboard): bootstrap locked Next.js workspace
+```
+
+### Next proposed task — M1-S3-T2
+
+Add the shadcn/ui foundation, semantic design tokens, responsive and accessible
+application shell, and a typed API health client with loading/error states and
+accessibility tests. No full dashboard modules will be added. This task requires
+owner approval before implementation.

@@ -1,0 +1,27 @@
+{
+  "name": "ai-os-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24.0.0 <25",
+    "pnpm": ">=10.0.0 <11"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": "8.5.24",
+      "sharp": "0.35.2"
+    }
+  },
+  "scripts": {
+    "dev": "pnpm --filter @aios/dashboard dev",
+    "build": "pnpm --filter @aios/dashboard build",
+    "format": "pnpm --filter @aios/dashboard format",
+    "format:check": "pnpm --filter @aios/dashboard format:check",
+    "lint": "pnpm --filter @aios/dashboard lint",
+    "typecheck": "pnpm --filter @aios/dashboard typecheck",
+    "test": "pnpm --filter @aios/dashboard test",
+    "test:coverage": "pnpm --filter @aios/dashboard test:coverage",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build"
+  }
+}

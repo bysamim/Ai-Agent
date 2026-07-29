@@ -1,0 +1,15 @@
+packages:
+  - "apps/dashboard"
+
+minimumReleaseAge: 1440
+
+onlyBuiltDependencies:
+  - "sharp"
+
+ignoredBuiltDependencies:
+  - "unrs-resolver"
+
+peerDependencyRules:
+  allowedVersions:
+    "@emnapi/core": "*"
+    "@emnapi/runtime": "*"

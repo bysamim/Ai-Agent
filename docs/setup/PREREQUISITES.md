@@ -19,7 +19,7 @@ does not install, upgrade, start, stop, or delete anything.
 
 ### Current state
 
-Audited on 2026-07-29:
+Audited on 2026-07-30:
 
 | Tool | Required phase | State |
 |---|---|---|
@@ -28,13 +28,18 @@ Audited on 2026-07-29:
 | CPython 3.13 | M1-S1-T2 | uv-managed 3.13.14 |
 | uv | M1-S1-T2 | 0.12.0, Apple Silicon |
 | Homebrew | Optional host package manager | Missing; not required for Python workspace |
-| Node.js 24 LTS | M1-S3-T1 | Missing |
-| pnpm 10 | M1-S3-T1 | Missing |
+| Node.js 24 LTS | M1-S3-T1 | 24.18.1, native Apple Silicon |
+| pnpm 10 | M1-S3-T1 | 10.34.5 via Corepack |
 | Docker/Compose | M1-S4-T1 | Missing |
 | Ollama | Milestone 2 | Missing and intentionally deferred |
 
 The installed macOS Python 3.9.6 is not the project runtime and must not receive
 project packages.
+
+Node was installed from the official `node-v24.18.1-darwin-arm64` archive after
+its SHA-256 digest was verified against Node.js's published manifest. It resides
+in `~/.local/node-v24.18.1`, uses links in `~/.local/bin`, and consumes
+approximately 195 MB. Corepack activates the repository-pinned pnpm version.
 
 ### Doctor profiles
 
@@ -112,6 +117,11 @@ Before every installation:
 5. verify version, path, architecture, and rollback;
 6. rerun the doctor and record evidence.
 
+To intentionally roll back the frontend host toolchain, remove only the links
+for `node`, `npm`, `npx`, `corepack`, and `pnpm` created in `~/.local/bin`, then
+remove only `~/.local/node-v24.18.1`. This does not remove repository code or
+the pnpm store. Review the exact paths before any deletion.
+
 ## Acceptance criteria
 
 - Repository pins declare Python 3.13 and Node 24.
@@ -120,7 +130,9 @@ Before every installation:
 - Missing bootstrap tools are clearly reported.
 - System Python remains untouched.
 - Git uses the verified repository-local no-reply identity.
-- Deferred dependencies remain uninstalled.
+- Node 24 and pnpm 10 are native, version-pinned, and user-local.
+- Deferred container, model, browser, OCR, and voice dependencies remain
+  uninstalled.
 
 ## Testing strategy
 
@@ -143,3 +155,4 @@ Before every installation:
 - [Bootstrap specification](../bootstrap/BOOTSTRAP_SPECIFICATION.md)
 - [GitHub commit email guidance](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
 - [Resource budget](../operations/RESOURCE_BUDGET.md)
+- [Dashboard workspace](../frontend/DASHBOARD_WORKSPACE.md)
