@@ -21,6 +21,7 @@ before introducing runtime code.
 
 **Files modified:**
 
+- `.gitignore`
 - `README.md`
 - `Task.md`
 
@@ -118,13 +119,83 @@ gates before application bootstrap.
 docs: define repository governance and decision process
 ```
 
-### Next proposed task — M0-S3-T1
+### Task M0-S3-T1 — Local operating constraints and security foundation
 
-Create the local operating constraints and security foundation:
+**Status:** Complete
 
-- target-machine resource budget and model benchmarking protocol;
-- initial threat model and agent capability risk taxonomy;
-- data classification, retention, export, deletion, backup, and recovery policy;
-- local service trust boundaries and network exposure policy.
+**Objective:** Establish measurable operating guardrails and security/data
+policies before executable services or autonomous capabilities are introduced.
+
+**Files created:**
+
+- `docs/operations/RESOURCE_BUDGET.md`
+- `docs/security/THREAT_MODEL.md`
+- `docs/security/NETWORK_SECURITY.md`
+- `docs/data/DATA_LIFECYCLE.md`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Defined provisional memory, concurrency, disk, model-profile, and context
+   budgets for the M1/16 GB target.
+2. Defined a reproducible benchmark protocol without claiming unmeasured
+   performance.
+3. Modeled assets, trust boundaries, threat actors, security invariants, and
+   principal mitigations.
+4. Established R0–R4 capability risk levels with action-bound approval rules.
+5. Defined loopback-only services, trust zones, CSRF/CORS/session controls,
+   container boundaries, and deny-by-default browser egress.
+6. Defined data classification, provenance, retention, export, deletion,
+   encrypted backup, restore validation, and initial RPO/RTO targets.
+7. Anchored runtime-data ignore rules to the repository root so documentation
+   and future source packages with names such as `data` remain trackable.
+
+**Acceptance criteria:**
+
+- [x] Hardware guardrails distinguish provisional limits from benchmark facts.
+- [x] Heavy AI, embedding, OCR, browser, and future voice work has bounded
+      concurrency.
+- [x] Agents cannot change resource or security policy.
+- [x] Every future tool operation maps to a capability risk level.
+- [x] Model output and retrieved content are explicitly untrusted.
+- [x] R3 actions require exact just-in-time approval and R4 is denied by
+      default.
+- [x] Services bind to loopback and browser tools cannot reach private services
+      by default.
+- [x] Data and derivatives have classification, retention, export, and deletion
+      rules.
+- [x] Backups require encryption, failure-domain separation, and tested restore.
+- [x] No application code, dependency, or fabricated benchmark result was
+      introduced.
+
+**Validation:**
+
+- All repository Markdown links resolve.
+- New policy files are present, non-empty, and contain every required document
+  section.
+- Risk levels, data classes, trust zones, and resource limits are internally
+  consistent across the four policies.
+- Root runtime data remains ignored while `docs/data/` is trackable.
+- Repository secret-pattern and whitespace checks pass.
+
+**Commit message:**
+
+```text
+docs: define local security data and resource policies
+```
+
+### Next proposed task — M0-S4-T1
+
+Complete the Milestone 0 bootstrap specification and exit review:
+
+- select version-management, package-management, linting, typing, and test tools;
+- specify the backend/frontend/database bootstrap commands and folder creation;
+- define CI-equivalent local checks and dependency pinning;
+- record initial ADRs from the accepted architecture decisions;
+- create the Milestone 1 session-sized task plan and Milestone 0 exit checklist.
 
 This task requires approval before implementation.

@@ -25,18 +25,18 @@ coverage/
 *.db
 *.sqlite
 *.sqlite3
-data/
-storage/
-uploads/
-artifacts/
-models/
-logs/
+/data/
+/storage/
+/uploads/
+/artifacts/
+/models/
+/logs/
 
 # Playwright and browser state
 playwright-report/
 test-results/
 .auth/
-browser-data/
+/browser-data/
 
 # IDE and operating system
 .DS_Store
