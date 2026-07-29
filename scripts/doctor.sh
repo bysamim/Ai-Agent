@@ -57,6 +57,20 @@ require_major_version() {
   fi
 }
 
+require_docker_compose() {
+  if ! command -v docker >/dev/null 2>&1; then
+    fail "Docker Compose: cannot inspect without Docker CLI"
+    return
+  fi
+
+  local raw_version
+  if raw_version="$(docker compose version 2>/dev/null)"; then
+    pass "Docker Compose: ${raw_version}"
+  else
+    fail "Docker Compose: plugin not installed"
+  fi
+}
+
 require_uv_python() {
   local expected_minor="$1"
   local python_path
@@ -135,6 +149,8 @@ else
   require_major_version node 24 "Node.js"
   require_major_version pnpm 10 "pnpm"
   require_command docker "Docker"
+  require_docker_compose
+  require_command colima "Colima"
 
   if command -v ollama >/dev/null 2>&1; then
     pass "Ollama: $(version_line ollama --version)"

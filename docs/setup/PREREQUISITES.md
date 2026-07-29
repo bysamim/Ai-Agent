@@ -30,7 +30,9 @@ Audited on 2026-07-30:
 | Homebrew | Optional host package manager | Missing; not required for Python workspace |
 | Node.js 24 LTS | M1-S3-T1 | 24.18.1, native Apple Silicon |
 | pnpm 10 | M1-S3-T1 | 10.34.5 via Corepack |
-| Docker/Compose | M1-S4-T1 | Missing |
+| Docker CLI | M1-S4-T1 | 29.6.2, native Apple Silicon |
+| Docker Compose | M1-S4-T1 | 5.3.1, native Apple Silicon |
+| Colima/Lima | M1-S4-T1 | Colima 0.10.3 / Lima 2.2.0 |
 | Ollama | Milestone 2 | Missing and intentionally deferred |
 
 The installed macOS Python 3.9.6 is not the project runtime and must not receive
@@ -40,6 +42,15 @@ Node was installed from the official `node-v24.18.1-darwin-arm64` archive after
 its SHA-256 digest was verified against Node.js's published manifest. It resides
 in `~/.local/node-v24.18.1`, uses links in `~/.local/bin`, and consumes
 approximately 195 MB. Corepack activates the repository-pinned pnpm version.
+
+The Docker-compatible toolchain is user-local: Docker CLI is under
+`~/.local/docker-cli-29.6.2`, Compose is under `~/.docker/cli-plugins`, and
+Colima/Lima executables are linked through `~/.local/bin`. The bounded `aios`
+Colima profile uses 2 CPUs, 2 GiB RAM, a 30 GiB sparse disk, Apple
+Virtualization.Framework, Docker without Kubernetes, and only the repository
+as a writable host mount. Host binaries consume about 161 MB. The initialized
+VM, one image, and database volume currently consume about 2.1 GB on the host;
+the image accounts for about 646 MB and the database volume about 48 MB.
 
 ### Doctor profiles
 
@@ -122,6 +133,12 @@ for `node`, `npm`, `npx`, `corepack`, and `pnpm` created in `~/.local/bin`, then
 remove only `~/.local/node-v24.18.1`. This does not remove repository code or
 the pnpm store. Review the exact paths before any deletion.
 
+To roll back the database runtime, first stop the database and `aios` Colima
+profile. Removing the database volume permanently deletes local database data
+and therefore always requires a separate destructive-action approval. After
+that review, the user-local Colima, Lima, Docker CLI, Compose plugin, and their
+specific links can be removed without touching macOS system software.
+
 ## Acceptance criteria
 
 - Repository pins declare Python 3.13 and Node 24.
@@ -131,8 +148,8 @@ the pnpm store. Review the exact paths before any deletion.
 - System Python remains untouched.
 - Git uses the verified repository-local no-reply identity.
 - Node 24 and pnpm 10 are native, version-pinned, and user-local.
-- Deferred container, model, browser, OCR, and voice dependencies remain
-  uninstalled.
+- The container toolchain is native, version-pinned, user-local, and bounded.
+- Deferred model, browser, OCR, and voice dependencies remain uninstalled.
 
 ## Testing strategy
 

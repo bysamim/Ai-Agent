@@ -1,0 +1,79 @@
+name: aios
+
+services:
+  database:
+    image: pgvector/pgvector:0.8.2-pg17-bookworm@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aios
+      POSTGRES_USER: aios_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      AIOS_APP_PASSWORD_FILE: /run/secrets/db_app_password
+      AIOS_MIGRATOR_PASSWORD_FILE: /run/secrets/db_migrator_password
+    command:
+      - postgres
+      - -c
+      - listen_addresses=*
+      - -c
+      - password_encryption=scram-sha-256
+      - -c
+      - max_connections=40
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+    ports:
+      - name: postgres
+        target: 5432
+        published: "${AIOS_DATABASE_PORT:-5432}"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    networks:
+      - database_internal
+      - database_ingress
+    volumes:
+      - database_data:/var/lib/postgresql/data
+      - ./init/00-initialize.sh:/docker-entrypoint-initdb.d/00-initialize.sh:ro
+    secrets:
+      - db_admin_password
+      - db_app_password
+      - db_migrator_password
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+    cpus: 1.0
+    mem_limit: 768m
+    pids_limit: 128
+    shm_size: 128m
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  database_internal:
+    internal: true
+  database_ingress:
+    internal: false
+
+volumes:
+  database_data:
+
+secrets:
+  db_admin_password:
+    file: ../../storage/database/secrets/admin_password
+  db_app_password:
+    file: ../../storage/database/secrets/app_password
+  db_migrator_password:
+    file: ../../storage/database/secrets/migrator_password

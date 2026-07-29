@@ -796,10 +796,92 @@ source-owned shadcn/ui primitives and safe server-side API health integration.
 feat(dashboard): add accessible application shell
 ```
 
-### Next proposed task — M1-S4-T1
+### Task M1-S4-T1 — Container runtime and PostgreSQL/pgvector
 
-Select and install an approved Apple Silicon container runtime, then add a
-pinned PostgreSQL/pgvector Compose service with an internal network, durable
-volume, health check, least-privilege roles, safe local configuration, tests,
-and lifecycle documentation. This changes the host and creates durable local
-state, so it requires explicit owner approval.
+**Status:** Complete
+
+**Objective:** Install a bounded Apple Silicon container runtime and establish
+a secure, reproducible local PostgreSQL 17 and pgvector 0.8.2 service.
+
+**Files created:**
+
+- `deployment/database/compose.yaml`
+- `deployment/database/init/00-initialize.sh`
+- `docs/database/POSTGRESQL_FOUNDATION.md`
+- `scripts/check-database.sh`
+- `scripts/database/common.sh`
+- `scripts/database/configure.sh`
+- `scripts/database/start.sh`
+- `scripts/database/status.sh`
+- `scripts/database/stop.sh`
+- `scripts/database/verify.sh`
+- `tests/database/configuration_test.sh`
+
+**Files modified:**
+
+- `.gitignore`
+- `README.md`
+- `Task.md`
+- `docs/setup/PREREQUISITES.md`
+- `scripts/doctor.sh`
+
+**Host changes:**
+
+- Installed native, user-local Colima 0.10.3 and Lima 2.2.0.
+- Installed native, user-local Docker CLI 29.6.2 and Compose 5.3.1.
+- Created the `aios` Colima profile with 2 CPUs, 2 GiB RAM, a 30 GiB sparse
+  disk, Docker runtime, no Kubernetes, and only the repository writable.
+- Pulled the digest-pinned arm64 PostgreSQL/pgvector image.
+- Created ignored owner-only credentials and a durable named database volume.
+
+**Implementation summary:**
+
+1. Verified native release artifacts and published checksums before install.
+2. Selected lightweight Colima to minimize idle overhead on the M1/16 GB Mac.
+3. Pinned PostgreSQL 17 and pgvector 0.8.2 by immutable image digest.
+4. Added loopback-only host ingress plus a separate internal service network.
+5. Added SCRAM-SHA-256 authentication and independent random file secrets.
+6. Created admin, non-login owner, migrator, and bounded application roles.
+7. Prevented the application role from creating schema objects.
+8. Added health, CPU, RAM, process, shared-memory, and shutdown limits.
+9. Added configure, start, status, verify, and volume-preserving stop commands.
+10. Proved vector SQL, role restrictions, restart persistence, and loopback TCP.
+
+**Acceptance criteria:**
+
+- [x] Every host binary is exact-versioned, native arm64, and user-local.
+- [x] The Colima VM is bounded and does not run Kubernetes.
+- [x] PostgreSQL and pgvector are versioned and digest pinned.
+- [x] PostgreSQL publishes only on `127.0.0.1`.
+- [x] Host authentication and stored passwords use SCRAM-SHA-256.
+- [x] Independent credentials are ignored, mode `0600`, and never printed.
+- [x] Least-privilege role attributes and ownership are enforced.
+- [x] Health and container resource limits are configured.
+- [x] Vector operations and durable restart persistence pass.
+- [x] Ordinary stop preserves data; deletion remains approval-bound.
+
+**Validation:**
+
+- Database configuration and shell syntax tests passed.
+- Rendered Compose validation passed.
+- Live verification passed PostgreSQL 17, pgvector 0.8.2, SCRAM, role,
+  vector-distance, persistence, loopback, architecture, and resource checks.
+- Doctor tests passed and the bootstrap prerequisite profile reports ready.
+- Python gate: 59 tests passed with 100% statement and branch coverage.
+- Frontend gate: 28 tests passed with 100% coverage; formatting, linting,
+  strict TypeScript, optimized build, and production advisory checks passed.
+- Measured host use is about 161 MB for runtime binaries and 2.1 GB for the
+  initialized Colima state, image, and database volume.
+
+**Commit message:**
+
+```text
+build(database): add local PostgreSQL pgvector service
+```
+
+### Next proposed task — M1-S4-T2
+
+Add SQLAlchemy 2 and psycopg 3 engine, session, and transaction adapters;
+Alembic naming conventions and a base migration; database readiness reporting;
+and real PostgreSQL integration tests. This task adds runtime dependencies and
+evolves durable schema state, so it requires explicit owner approval.

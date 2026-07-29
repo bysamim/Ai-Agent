@@ -35,6 +35,7 @@ coverage/
 /artifacts/
 /models/
 /logs/
+/storage/database/secrets/
 
 # Playwright and browser state
 playwright-report/
