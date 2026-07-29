@@ -37,6 +37,7 @@ being specified before dependencies and runtime code are introduced.
 - [Local prerequisites](docs/setup/PREREQUISITES.md)
 - [Python workspace](docs/setup/PYTHON_WORKSPACE.md)
 - [API foundation](docs/backend/API_FOUNDATION.md)
+- [Worker foundation](docs/backend/WORKER_FOUNDATION.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)

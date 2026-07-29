@@ -506,9 +506,93 @@ errors, and a tested OpenAPI contract.
 feat(api): establish typed service foundation
 ```
 
-### Next proposed task — M1-S2-T2
+### Task M1-S2-T2 — Worker process foundation
 
-Create the worker process foundation with a composition root, typed lifecycle,
-cooperative shutdown/cancellation, readiness state, structured execution
-context, and deterministic smoke tests. It will not add durable jobs, database
-coordination, LangGraph, or AI execution.
+**Status:** Complete
+
+**Objective:** Establish a standalone worker process with deterministic
+lifecycle, injected component boundaries, readiness, cooperative signals,
+cancellation-safe cleanup, and safe execution context.
+
+**Files created:**
+
+- `apps/worker/pyproject.toml`
+- `apps/worker/src/aios_worker/__init__.py`
+- `apps/worker/src/aios_worker/config.py`
+- `apps/worker/src/aios_worker/context.py`
+- `apps/worker/src/aios_worker/lifecycle.py`
+- `apps/worker/src/aios_worker/main.py`
+- `apps/worker/src/aios_worker/runtime.py`
+- `apps/worker/src/aios_worker/shutdown.py`
+- `docs/backend/WORKER_FOUNDATION.md`
+- `tests/integration/worker/test_runtime.py`
+- `tests/unit/worker/test_config.py`
+- `tests/unit/worker/test_context.py`
+- `tests/unit/worker/test_lifecycle.py`
+- `tests/unit/worker/test_main.py`
+- `tests/unit/worker/test_shutdown.py`
+- Python package markers under `tests/`
+
+**Files modified:**
+
+- `.env.example`
+- `README.md`
+- `Task.md`
+- `docs/setup/PYTHON_WORKSPACE.md`
+- `pyproject.toml`
+- `uv.lock`
+
+**Implementation summary:**
+
+1. Added a separately packaged `aios-worker` deployable with no new third-party
+   runtime dependency beyond the existing settings stack.
+2. Added immutable worker settings with bounded per-component cleanup timeout.
+3. Added immutable UUID/UTC execution context with allowlisted log metadata.
+4. Added an enforced lifecycle state machine with immutable history.
+5. Added idempotent shutdown signaling that preserves the first reason.
+6. Added component startup in declaration order and cleanup in reverse order.
+7. Ensured cleanup continues across adapter failures and reports only safe
+   component names.
+8. Added cancellation cleanup and chained cleanup failures without hiding the
+   original cancellation cause.
+9. Added temporary SIGINT/SIGTERM handlers that are removed after worker exit.
+
+**Acceptance criteria:**
+
+- [x] Import and construction create no task, connection, or signal handler.
+- [x] Settings are typed, immutable, prefixed, and bounded.
+- [x] Readiness is true only after every component starts and before shutdown.
+- [x] Components start in order and started components stop in reverse order.
+- [x] Cleanup continues after failure and enforces component timeouts.
+- [x] Shutdown is idempotent and preserves the first reason.
+- [x] Cancellation performs cleanup and propagates correct cancellation state.
+- [x] Context contains canonical UUID, UTC time, version, environment, and no
+      sensitive data.
+- [x] SIGINT and SIGTERM produce graceful worker exit.
+- [x] No database, durable job, LangGraph, model, agent, or browser dependency
+      was introduced.
+
+**Validation:**
+
+- `uv lock --check`
+- `uv sync --locked --all-packages`
+- `./scripts/check-python.sh`
+- Ruff: 73 files formatting-clean and lint-clean
+- mypy: 42 source files checked with no issues
+- pytest: 59 tests passed
+- Coverage: 100% statements and branches across API, worker, and core
+- Real CLI SIGINT smoke test exited cleanly
+- Controlled subprocess SIGTERM smoke test exited with status 0
+
+**Commit message:**
+
+```text
+feat(worker): establish background process foundation
+```
+
+### Next proposed task — M1-S3-T1
+
+Install and pin Node.js 24 LTS and pnpm 10, then create the locked Next.js App
+Router workspace with strict TypeScript, Tailwind CSS, ESLint, Prettier, Vitest,
+Testing Library, and an initial smoke test. This changes the host and downloads
+frontend dependencies, so it requires explicit approval.

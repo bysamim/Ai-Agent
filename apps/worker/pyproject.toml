@@ -1,0 +1,19 @@
+[project]
+name = "aios-worker"
+version = "0.1.0"
+description = "Background process and lifecycle foundation for AI-OS"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "aios-core",
+    "pydantic-settings>=2.10,<3",
+]
+
+[project.scripts]
+aios-worker = "aios_worker.main:run"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+aios-core = { workspace = true }

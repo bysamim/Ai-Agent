@@ -9,13 +9,14 @@ Python quality gate. It contains no API, database, AI, agent, or workflow code.
 ## Architecture
 
 The repository uses one uv workspace and lockfile. The root project coordinates
-development dependencies and consumes workspace packages. `packages/core`
-publishes the `aios_core` Python module and has no runtime dependency.
+development dependencies and consumes the API, worker, and core workspace
+packages. `packages/core` publishes the framework-free `aios_core` module.
 
 ```text
 root project (not packaged)
+  ├── workspace dependency: aios-api
+  ├── workspace dependency: aios-worker
   └── workspace dependency: aios-core
-        └── import package: aios_core
 ```
 
 The project accepts CPython 3.13 patch releases but rejects other Python minor
@@ -50,7 +51,7 @@ execution. The installed executable reports `aarch64-apple-darwin`.
   rules.
 - mypy uses strict mode over production and test code.
 - pytest uses strict configuration and markers.
-- pytest-cov measures branch coverage of the core package.
+- pytest-cov measures branch coverage across current production packages.
 - The workspace enforces a 95% aggregate branch-coverage floor while critical
   boundary modules target complete branch coverage.
 
@@ -80,6 +81,9 @@ packages/
     └── src/
         └── aios_core/
             └── __init__.py
+apps/
+├── api/
+└── worker/
 scripts/
 └── check-python.sh
 tests/
@@ -88,8 +92,7 @@ tests/
         └── test_package.py
 ```
 
-Future Python deployables and modules join the workspace only in their approved
-tasks.
+Future Python modules join the workspace only in their approved tasks.
 
 ## Dependencies
 
