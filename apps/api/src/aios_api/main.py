@@ -7,11 +7,13 @@ import uvicorn
 from fastapi import FastAPI
 
 from aios_api import __version__
+from aios_api.application.conversations import ConversationApplication
 from aios_api.application.health import HealthService, ReadinessCheck
 from aios_api.config import ApiSettings
 from aios_api.errors import register_error_handlers
 from aios_api.middleware.correlation import CorrelationIdMiddleware
 from aios_api.middleware.observability import RequestObservabilityMiddleware
+from aios_api.routes.conversations import create_conversation_router
 from aios_api.routes.health import create_health_router
 from aios_observability.build import BuildMetadata
 from aios_observability.logging import configure_logging, log_event
@@ -21,6 +23,7 @@ def create_app(
     *,
     settings: ApiSettings | None = None,
     readiness_checks: Sequence[ReadinessCheck] = (),
+    conversation_application: ConversationApplication | None = None,
 ) -> FastAPI:
     """Compose the API without opening connections or starting a server."""
     resolved_settings = settings or ApiSettings()
@@ -45,6 +48,10 @@ def create_app(
         ),
         prefix="/api/v1",
     )
+    application.include_router(
+        create_conversation_router(conversation_application),
+        prefix="/api/v1",
+    )
     return application
 
 
@@ -66,7 +73,8 @@ def run() -> None:
         details={"build": build.as_dict(), "settings": settings.safe_summary()},
     )
     uvicorn.run(
-        "aios_api.main:app",
+        "aios_api.runtime:create_runtime_app",
+        factory=True,
         host=settings.api_host,
         port=settings.api_port,
         log_level=settings.log_level.lower(),

@@ -1760,3 +1760,80 @@ for conversation CRUD and a typed streaming chat response. Persist the user
 message before generation, persist the completed assistant message atomically,
 propagate client disconnect cancellation, and cover the API with deterministic
 integration and contract tests.
+
+### Task V1.1-T5 — Conversation CRUD and streaming chat API
+
+**Status:** Complete
+
+**Objective:** Connect durable PostgreSQL conversation history to the local
+Ollama model through versioned FastAPI CRUD and SSE endpoints.
+
+**Files created:**
+
+- `apps/api/src/aios_api/application/conversations.py`
+- `apps/api/src/aios_api/routes/conversations.py`
+- `apps/api/src/aios_api/runtime.py`
+- `docs/backend/CONVERSATION_AND_CHAT_API.md`
+- `tests/integration/api/test_conversations.py`
+- `tests/unit/api/test_conversation_application.py`
+
+**Files modified:**
+
+- `README.md`
+- `apps/api/pyproject.toml`
+- `apps/api/src/aios_api/config.py`
+- `apps/api/src/aios_api/main.py`
+- `apps/api/src/aios_api/models.py`
+- `docs/api/openapi.json`
+- `tests/unit/api/test_main.py`
+- `uv.lock`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Added create, list, retrieve, rename, and delete conversation endpoints.
+2. Added provider-neutral JSON Server-Sent Events for local chat generation.
+3. Composed ordered database history into bounded model requests.
+4. Committed user messages before generation and assistant messages only after
+   successful completion.
+5. Prevented partial assistant persistence on errors, empty output, incomplete
+   streams, and storage failures.
+6. Propagated client disconnects through cooperative cancellation.
+7. Added a lazy production resource factory with database and HTTP cleanup.
+8. Removed the HTTP client's five-second default timeout so cold model loading
+   uses the explicit 120-second generation deadline.
+9. Updated the generated OpenAPI contract and API documentation.
+
+**Acceptance criteria:**
+
+- [x] CRUD is available under `/api/v1/conversations`.
+- [x] Chat streams normalized, valid JSON SSE events.
+- [x] Conversation history is included in each generation request.
+- [x] User input persists before model execution.
+- [x] Only completed assistant text persists.
+- [x] Missing resources and unavailable services return structured errors.
+- [x] Production resources close during application shutdown.
+- [x] Cold-start generation works on the target Mac.
+
+**Validation:**
+
+- Full Python suite: 268 passed, 4 expected opt-in skips.
+- Backend coverage: 98.17% across 1,713 statements.
+- Dashboard suite: 28 passed with 100% coverage.
+- Strict Ruff and mypy checks passed across 124 source/test files.
+- Real PostgreSQL + cold Ollama smoke test streamed four ordered events and
+  persisted `LOCAL API READY` as the assistant response.
+- Disposable live-test conversation was deleted after verification.
+
+**Commit message:**
+
+```text
+feat(api): add streaming conversation endpoints
+```
+
+### Next proposed task — V1.1-T6
+
+Build the usable dashboard chat screen: conversation sidebar, create/select
+conversation actions, message history, prompt composer, incremental SSE
+rendering, loading/error states, and responsive styling against the completed
+API.

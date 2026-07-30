@@ -30,11 +30,12 @@ def test_run_passes_validated_settings_to_uvicorn(
     run()
 
     assert captured == {
-        "application": "aios_api.main:app",
+        "application": "aios_api.runtime:create_runtime_app",
         "host": "127.0.0.1",
         "port": 8123,
         "log_level": "info",
         "log_config": None,
         "access_log": False,
         "reload": False,
+        "factory": True,
     }

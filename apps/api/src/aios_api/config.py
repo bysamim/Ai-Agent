@@ -21,6 +21,11 @@ class ApiSettings(BaseSettings):
     api_host: str = "127.0.0.1"
     api_port: int = Field(default=8000, ge=1, le=65535)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    chat_model: str = "qwen3.5:4b"
+    chat_model_digest: str = "2a654d98e6fba55d452b7043684e9b57a947e393bbffa62485a7aac05ee4eefd"
+    chat_context_tokens: int = Field(default=8_192, ge=1, le=32_768)
+    chat_max_output_tokens: int = Field(default=2_048, ge=1, le=8_192)
 
     @field_validator("api_host")
     @classmethod

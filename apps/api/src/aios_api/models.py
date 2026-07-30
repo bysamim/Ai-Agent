@@ -1,6 +1,8 @@
 """Public API response contracts."""
 
+from datetime import datetime
 from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -48,3 +50,52 @@ class ReadinessUnavailableResponse(HealthResponse):
 
     status: Literal["not_ready"] = "not_ready"
     checks: tuple[HealthCheckResponse, ...] = Field(min_length=1)
+
+
+class CreateConversationRequest(ApiModel):
+    """Create-conversation input."""
+
+    title: str = Field(default="New conversation", min_length=1, max_length=200)
+
+
+class RenameConversationRequest(ApiModel):
+    """Rename-conversation input."""
+
+    title: str = Field(min_length=1, max_length=200)
+
+
+class SendMessageRequest(ApiModel):
+    """One bounded confidential user message."""
+
+    content: str = Field(min_length=1, max_length=100_000, repr=False)
+
+
+class ConversationResponse(ApiModel):
+    """Conversation summary."""
+
+    id: UUID
+    title: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class MessageResponse(ApiModel):
+    """One ordered conversation message."""
+
+    id: UUID
+    position: int
+    role: Literal["system", "user", "assistant"]
+    content: str = Field(repr=False)
+    created_at: datetime
+
+
+class ConversationDetailResponse(ConversationResponse):
+    """Conversation with complete ordered history."""
+
+    messages: tuple[MessageResponse, ...]
+
+
+class ConversationListResponse(ApiModel):
+    """Bounded conversation list."""
+
+    items: tuple[ConversationResponse, ...]
