@@ -29,5 +29,6 @@ printf '%s\n' \
   '  make ollama-status     Inspect the project-managed Ollama server' \
   '  make ollama-stop       Stop the project-managed Ollama server' \
   '  make ollama-verify     Verify Ollama version, API, and binding' \
+  '  make benchmark-model   Run the fixed V1 chat-model benchmark' \
   '' \
   'No Make target deletes volumes, credentials, caches, or user data.'

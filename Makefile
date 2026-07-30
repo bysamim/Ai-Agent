@@ -5,6 +5,7 @@ SHELL := /bin/bash
 .PHONY: test-database test-e2e test build policy check
 .PHONY: services-up services-status services-down
 .PHONY: ollama-start ollama-status ollama-stop ollama-verify
+.PHONY: benchmark-model
 
 help: ## List supported commands.
 	@./scripts/quality/help.sh
@@ -70,3 +71,6 @@ ollama-stop: ## Stop the project-managed Ollama server.
 
 ollama-verify: ## Verify Ollama version, API, and loopback binding.
 	@./scripts/ollama/verify.sh
+
+benchmark-model: ## Run the fixed local V1 chat-model benchmark.
+	@./scripts/benchmarks/model-chat.sh

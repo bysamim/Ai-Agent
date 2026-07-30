@@ -27,6 +27,7 @@ required_targets=(
   ollama-status
   ollama-stop
   ollama-verify
+  benchmark-model
 )
 
 for script in scripts/bootstrap.sh scripts/quality/*.sh scripts/ollama/*.sh; do

@@ -1525,3 +1525,75 @@ build(ai): provision local Ollama runtime
 Compare compact current Qwen models for the 16 GB M1 target, select one default,
 download it with explicit approval, and benchmark response quality, speed,
 memory, and disk use before application integration.
+
+### Task V1.1-T2 — Select and benchmark the V1 chat model
+
+**Status:** Complete
+
+**Objective:** Select one compact Qwen model for the 16 GB target, install it
+locally, and accept or reject it using measured speed, quality, memory, swap,
+and disk evidence.
+
+**Files created:**
+
+- `config/models/v1-chat.env`
+- `docs/ai/V1_MODEL_SELECTION.md`
+- `docs/operations/benchmarks/V1_CHAT_MODEL.md`
+- `scripts/benchmarks/model-chat.sh`
+- `tests/ai/model_configuration_test.sh`
+
+**Files modified:**
+
+- `README.md`
+- `Makefile`
+- `scripts/quality/help.sh`
+- `scripts/quality/policy.sh`
+- `tests/scripts/quality_commands_test.sh`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Compared Qwen 3.5 2B, 4B, and 9B plus Qwen 3 8B.
+2. Selected Qwen 3.5 4B for its quality/headroom balance.
+3. Downloaded only the selected model and pinned its resolved digest.
+4. Capped context at 8K and concurrency at one.
+5. Disabled thinking for responsive default chat.
+6. Added a fixed warm-up and five-prompt benchmark.
+7. Recorded latency, generation speed, strict instruction quality, model
+   allocation, process RSS, disk use, and swap limitations.
+
+**Acceptance criteria:**
+
+- [x] The model is local and pinned by immutable digest.
+- [x] All five measured prompts completed without server errors.
+- [x] Median response time and token rate are measured.
+- [x] Loaded runner RSS is below the 10 GB interactive target.
+- [x] Existing high swap pressure and benchmark limitations are documented.
+- [x] Structured JSON limitations have an explicit mitigation.
+- [x] The model was unloaded and Ollama was stopped after measurement.
+
+**Validation:**
+
+- Digest:
+  `2a654d98e6fba55d452b7043684e9b57a947e393bbffa62485a7aac05ee4eefd`
+- Median total time: 1,113.9 ms.
+- Median generation speed: 34.0 tokens/second.
+- Strict instruction checks: 4/5.
+- Loaded runner RSS: 3.89 GiB at 8K context.
+- Local model storage: 3.2 GiB.
+- Full gate: 196 Python tests passed, 2 database tests skipped, 28 frontend
+  tests passed, 100% coverage, strict typing/linting, production builds, policy,
+  and dependency audit passed.
+
+**Commit message:**
+
+```text
+build(ai): select and benchmark V1 chat model
+```
+
+### Next proposed task — V1.1-T3
+
+Implement the async Ollama streaming adapter behind the existing
+provider-neutral model gateway, including capability discovery, structured
+error mapping, cancellation, stream validation, mocked transport tests, and an
+opt-in live smoke test against the pinned model.

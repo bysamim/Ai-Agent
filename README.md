@@ -48,6 +48,8 @@ authentication, cloud, and advanced workflows are postponed.
 - [Model gateway contracts](docs/ai/MODEL_GATEWAY_CONTRACTS.md)
 - [Deterministic model fake](docs/ai/DETERMINISTIC_MODEL_FAKE.md)
 - [Ollama runtime](docs/ai/OLLAMA_RUNTIME.md)
+- [V1 chat model selection](docs/ai/V1_MODEL_SELECTION.md)
+- [V1 chat model benchmark](docs/operations/benchmarks/V1_CHAT_MODEL.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)
