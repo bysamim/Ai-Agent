@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Local-first modular AI operating system"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "aios-ai-engine",
     "aios-api",
     "aios-core",
     "aios-database",
@@ -24,6 +25,7 @@ dev = [
 package = false
 
 [tool.uv.sources]
+aios-ai-engine = { workspace = true }
 aios-api = { workspace = true }
 aios-core = { workspace = true }
 aios-database = { workspace = true }
@@ -36,6 +38,7 @@ members = [
     "apps/worker",
     "infrastructure/database",
     "infrastructure/observability",
+    "packages/ai_engine",
     "packages/core",
 ]
 
@@ -49,6 +52,7 @@ select = ["B", "E", "F", "I", "RUF", "UP"]
 
 [tool.ruff.lint.isort]
 known-first-party = [
+    "aios_ai_engine",
     "aios_api",
     "aios_core",
     "aios_database",
@@ -71,6 +75,7 @@ files = [
     "apps/worker/src",
     "infrastructure/database/src",
     "infrastructure/observability/src",
+    "packages/ai_engine/src",
     "packages/core/src",
     "scripts/quality",
     "tests",
@@ -80,6 +85,7 @@ files = [
 addopts = [
     "--strict-config",
     "--strict-markers",
+    "--cov=aios_ai_engine",
     "--cov=aios_api",
     "--cov=aios_core",
     "--cov=aios_database",
@@ -95,6 +101,7 @@ markers = [
 [tool.coverage.run]
 branch = true
 source = [
+    "aios_ai_engine",
     "aios_api",
     "aios_core",
     "aios_database",

@@ -4,9 +4,9 @@ A production-oriented, local-first platform for running personal AI agents,
 knowledge workflows, automation, and future voice and streaming capabilities on
 Apple Silicon.
 
-The project is currently in **Milestone 1: Platform Bootstrap**. The API and
-worker foundations are implemented, and the dashboard workspace is being
-established incrementally.
+The project is currently in **Milestone 2: Local Model Gateway and Streaming
+Conversation**. Milestone 1 is accepted; provider-neutral model contracts are
+now established before local runtime integration.
 
 ## Design goals
 
@@ -44,6 +44,7 @@ established incrementally.
 - [Persistence and migration foundation](docs/database/PERSISTENCE_AND_MIGRATIONS.md)
 - [Structured observability foundation](docs/operations/OBSERVABILITY_FOUNDATION.md)
 - [Quality commands and CI](docs/operations/QUALITY_AND_CI.md)
+- [Model gateway contracts](docs/ai/MODEL_GATEWAY_CONTRACTS.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)

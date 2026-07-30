@@ -90,14 +90,20 @@ def test_architecture_reports_inward_imports(tmp_path: Path) -> None:
         "infrastructure/example.py",
         "from aios_worker.runtime import WorkerRuntime\n",
     )
+    ai_engine = write(
+        tmp_path,
+        "packages/ai_engine/src/example.py",
+        "from aios_api.main import create_app\n",
+    )
     safe = write(tmp_path, "apps/api/src/example.py", "import aios_database\n")
 
-    violations = check_architecture(tmp_path, (core, infrastructure, safe))
+    violations = check_architecture(tmp_path, (core, infrastructure, ai_engine, safe))
 
     assert [(item.path, item.detail) for item in violations] == [
         ("packages/core/src/example.py", "forbidden import aios_api"),
         ("packages/core/src/example.py", "forbidden import aios_database"),
         ("infrastructure/example.py", "forbidden import aios_worker"),
+        ("packages/ai_engine/src/example.py", "forbidden import aios_api"),
     ]
 
 

@@ -176,6 +176,8 @@ def check_architecture(repository_root: Path, files: tuple[Path, ...]) -> list[V
         banned: set[str] = set()
         if path.startswith("packages/core/"):
             banned = {"aios_api", "aios_database", "aios_observability", "aios_worker"}
+        elif path.startswith("packages/ai_engine/"):
+            banned = {"aios_api", "aios_database", "aios_observability", "aios_worker"}
         elif path.startswith("infrastructure/"):
             banned = {"aios_api", "aios_worker"}
         elif path.startswith("apps/api/"):

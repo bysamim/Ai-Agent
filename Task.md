@@ -1274,10 +1274,107 @@ decision.
 docs: record core platform acceptance
 ```
 
-### Next proposed milestone — Milestone 2
+## Milestone 2 — Local Model Gateway and Streaming Conversation
 
-Begin M2-S1-T1, model gateway architecture and contracts. This first task adds
-provider-neutral typed model/event/resource interfaces and deterministic tests;
-it does not install Ollama or download a model. The complete approved proposal
-is in `docs/roadmap/MILESTONE_2_PLAN.md`. Milestone 2 requires explicit owner
-approval before work begins.
+### Task M2-S1-T1 — Model gateway architecture and contracts
+
+**Status:** Complete
+
+**Objective:** Establish the provider-neutral, dependency-free contracts for
+model profiles, streamed chat generation, safe normalized errors, cooperative
+cancellation, event ordering, and bounded local resource admission.
+
+**Files created:**
+
+- `docs/ai/MODEL_GATEWAY_CONTRACTS.md`
+- `packages/ai_engine/pyproject.toml`
+- `packages/ai_engine/src/aios_ai_engine/__init__.py`
+- `packages/ai_engine/src/aios_ai_engine/cancellation.py`
+- `packages/ai_engine/src/aios_ai_engine/capabilities.py`
+- `packages/ai_engine/src/aios_ai_engine/errors.py`
+- `packages/ai_engine/src/aios_ai_engine/events.py`
+- `packages/ai_engine/src/aios_ai_engine/ports.py`
+- `packages/ai_engine/src/aios_ai_engine/requests.py`
+- `packages/ai_engine/src/aios_ai_engine/resources.py`
+- `tests/unit/ai_engine/__init__.py`
+- `tests/unit/ai_engine/test_cancellation.py`
+- `tests/unit/ai_engine/test_capabilities.py`
+- `tests/unit/ai_engine/test_errors.py`
+- `tests/unit/ai_engine/test_events.py`
+- `tests/unit/ai_engine/test_requests.py`
+- `tests/unit/ai_engine/test_resources.py`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+- `pyproject.toml`
+- `scripts/quality/check_repository.py`
+- `tests/unit/scripts/test_check_repository.py`
+- `uv.lock`
+
+**Implementation summary:**
+
+1. Added the independently buildable `aios-ai-engine` workspace package with no
+   third-party runtime dependency.
+2. Added stable configuration profile identifiers and explicit capability
+   negotiation.
+3. Added immutable, runtime-canonicalized chat messages, sampling controls,
+   token/time limits, and generation requests.
+4. Hid prompt content and token deltas from object representations.
+5. Added fixed safe public errors and code-derived retry policy.
+6. Added normalized started/delta/completed/failed events with usage and finish
+   contracts.
+7. Added a stateful validator for request identity, contiguous sequence,
+   start/terminal rules, and incomplete streams.
+8. Added sticky, idempotent cancellation source/token behavior with normalized
+   reasons and an awaitable signal.
+9. Added one-heavy-slot admission requests, async lease/controller protocols,
+   and separate application gateway/infrastructure provider ports.
+10. Extended workspace builds, strict typing, coverage, first-party imports,
+    and architecture policy to include the new module.
+
+**Acceptance criteria:**
+
+- [x] Public contracts contain no Ollama-specific type or model name.
+- [x] The package has no third-party runtime dependency.
+- [x] Requests are immutable, bounded, capability-explicit, and representation
+      safe.
+- [x] Event streams require a start, contiguous request-scoped events, and one
+      terminal result.
+- [x] Public errors cannot accept arbitrary provider messages.
+- [x] Retryability is derived from stable normalized error codes.
+- [x] Cancellation is sticky, idempotent, awaitable, and reasoned.
+- [x] Admission is limited to one heavyweight interactive-generation slot.
+- [x] Resource leases are async and idempotently releasable.
+- [x] Gateway and provider protocols support typed streaming and cancellation.
+- [x] Architecture policy prevents application/infrastructure imports.
+- [x] No host installation, network connection, or model download occurred.
+
+**Validation:**
+
+- Ruff formatting and linting passed.
+- Strict mypy passed across 96 source and test files.
+- Focused AI-engine and architecture-policy suite: 69 tests passed.
+- AI-engine statement and branch coverage: 100%.
+- Full Python gate: 174 tests passed, 2 explicit database tests skipped, with
+  100% statement and branch coverage across 1,020 statements.
+- Frontend gate: 28 tests passed with 100% coverage; production build and audit
+  passed.
+- All six Python workspace distributions built successfully.
+- The uv workspace lock now resolves 46 packages; the only addition is the
+  local `aios-ai-engine` package.
+
+**Commit message:**
+
+```text
+feat(ai-engine): define local model gateway contracts
+```
+
+### Next proposed task — M2-S1-T2
+
+Implement a scripted deterministic model fake that emits these contracts,
+supports delays, cancellation, and injected normalized failures, and establish
+a reusable conformance suite for the fake and every future provider adapter.
+This task will not install Ollama or download a model and requires explicit
+owner approval.
