@@ -23,9 +23,13 @@ required_targets=(
   services-up
   services-status
   services-down
+  ollama-start
+  ollama-status
+  ollama-stop
+  ollama-verify
 )
 
-for script in scripts/bootstrap.sh scripts/quality/*.sh; do
+for script in scripts/bootstrap.sh scripts/quality/*.sh scripts/ollama/*.sh; do
   bash -n "${script}"
 done
 

@@ -1448,10 +1448,80 @@ checks for every future model provider.
 test(ai-engine): add deterministic gateway conformance
 ```
 
-### Next proposed task — M2-S2-T1
+### Task V1.1-T1 — V1 scope reset and local Ollama runtime
 
-Verify the current official native Apple Silicon Ollama release, document its
-security/lifecycle boundary, request explicit host-install approval, install
-the exact verified runtime, and add safe diagnostics. This task will not
-download a model. Because it changes the Mac and requires current release
-verification, it requires explicit owner approval.
+**Status:** Complete
+
+**Objective:** Freeze the reduced V1 scope and provision a verified,
+loopback-only Ollama runtime without downloading a model.
+
+**Files created:**
+
+- `.ollama-version`
+- `docs/roadmap/V1_PLAN.md`
+- `docs/ai/OLLAMA_RUNTIME.md`
+- `scripts/ollama/common.sh`
+- `scripts/ollama/start.sh`
+- `scripts/ollama/status.sh`
+- `scripts/ollama/stop.sh`
+- `scripts/ollama/verify.sh`
+- `tests/ollama/configuration_test.sh`
+
+**Files modified:**
+
+- `.gitignore`
+- `README.md`
+- `docs/roadmap/MASTER_ROADMAP.md`
+- `Makefile`
+- `scripts/doctor.sh`
+- `scripts/quality/help.sh`
+- `scripts/quality/policy.sh`
+- `tests/scripts/doctor_test.sh`
+- `tests/scripts/quality_commands_test.sh`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Replaced the active enterprise roadmap with five focused V1 milestones.
+2. Explicitly postponed agents, automation, voice, plugins, cloud, and other
+   non-V1 work.
+3. Verified Ollama `v0.30.8` and its native macOS archive against GitHub's
+   published byte size and SHA-256 digest.
+4. Installed the universal macOS runtime under user-owned `~/.local`.
+5. Added explicit start, status, verification, and safe stop commands.
+6. Bound the service to `127.0.0.1:11434` and added no login startup.
+7. Added static policy tests and pinned-runtime doctor diagnostics.
+
+**Acceptance criteria:**
+
+- [x] The reduced V1 scope is the only active roadmap.
+- [x] Ollama `0.30.8` is installed and version-pinned.
+- [x] The official archive digest is verified before extraction.
+- [x] Ollama listens only on `127.0.0.1:11434`.
+- [x] The version and model-list API endpoints respond.
+- [x] The model list is empty; no model was downloaded.
+- [x] Start and stop are idempotent and validate the owned PID.
+- [x] Ollama is stopped after validation.
+
+**Validation:**
+
+- Official archive: 142,959,514 bytes; published SHA-256 matched.
+- Live API returned Ollama `0.30.8` and an empty model list.
+- Listener inspection confirmed only `127.0.0.1:11434`.
+- Repository gate: 196 Python tests passed, 2 database tests skipped, with
+  100% statement and branch coverage.
+- Dashboard gate: 28 tests passed with 100% coverage and production build.
+- Strict type checks, linting, policy checks, six Python builds, and dependency
+  audit passed.
+
+**Commit message:**
+
+```text
+build(ai): provision local Ollama runtime
+```
+
+### Next proposed task — V1.1-T2
+
+Compare compact current Qwen models for the 16 GB M1 target, select one default,
+download it with explicit approval, and benchmark response quality, speed,
+memory, and disk use before application integration.

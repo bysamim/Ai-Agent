@@ -17,6 +17,7 @@ repository_output="$(
 
 grep -Fq 'PASS  .python-version: 3.13' <<<"$repository_output"
 grep -Fq 'PASS  .node-version: 24' <<<"$repository_output"
+grep -Fq 'PASS  .ollama-version: 0.30.8' <<<"$repository_output"
 grep -Fq 'READY Repository prerequisites are valid.' <<<"$repository_output"
 
 set +e

@@ -1,5 +1,9 @@
 # Master Roadmap
 
+> **Paused on 2026-07-30.** The reduced [V1 delivery plan](V1_PLAN.md) is the
+> active scope. Milestones 3 and later below are historical direction only and
+> are not approved work.
+
 ## Purpose
 
 This roadmap delivers AI-OS as a sequence of production-quality vertical slices.

@@ -26,6 +26,7 @@ coverage/
 /apps/dashboard/next-env.d.ts
 
 # Local databases and runtime state
+.runtime/
 *.db
 *.sqlite
 *.sqlite3

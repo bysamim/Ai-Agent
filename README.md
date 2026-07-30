@@ -1,12 +1,11 @@
-# Local AI Operating System
+# Local AI Assistant
 
-A production-oriented, local-first platform for running personal AI agents,
-knowledge workflows, automation, and future voice and streaming capabilities on
-Apple Silicon.
+A local-first personal AI assistant for Apple Silicon.
 
-The project is currently in **Milestone 2: Local Model Gateway and Streaming
-Conversation**. Milestone 1 is accepted; provider-neutral model contracts are
-now established before local runtime integration.
+The active target is a focused **V1**: Ollama chat, streaming responses,
+conversation history and search, basic settings, PDF/TXT/Markdown RAG, and
+simple user-controlled memory. Multi-agent, voice, browser automation, plugins,
+authentication, cloud, and advanced workflows are postponed.
 
 ## Design goals
 
@@ -20,6 +19,8 @@ now established before local runtime integration.
   business logic
 
 ## Documentation
+
+- [Active V1 delivery plan](docs/roadmap/V1_PLAN.md)
 
 - [Product requirements](docs/product/PRODUCT_REQUIREMENTS.md)
 - [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
@@ -46,6 +47,7 @@ now established before local runtime integration.
 - [Quality commands and CI](docs/operations/QUALITY_AND_CI.md)
 - [Model gateway contracts](docs/ai/MODEL_GATEWAY_CONTRACTS.md)
 - [Deterministic model fake](docs/ai/DETERMINISTIC_MODEL_FAKE.md)
+- [Ollama runtime](docs/ai/OLLAMA_RUNTIME.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)
@@ -53,7 +55,7 @@ now established before local runtime integration.
 - [Milestone 2 plan](docs/roadmap/MILESTONE_2_PLAN.md)
 - [Milestone 1 core idle baseline](docs/operations/benchmarks/MILESTONE_1_CORE_IDLE.md)
 - [Contributing guide](CONTRIBUTING.md)
-- [Master roadmap](docs/roadmap/MASTER_ROADMAP.md)
+- [Paused long-term roadmap](docs/roadmap/MASTER_ROADMAP.md)
 - [Current task](Task.md)
 
 ## Planned repository layout

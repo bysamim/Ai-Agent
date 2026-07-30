@@ -33,6 +33,25 @@ require_command() {
   fi
 }
 
+require_version_text() {
+  local command_name="$1"
+  local expected="$2"
+  local label="$3"
+  local output
+
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    fail "${label}: not installed (expected ${expected})"
+    return
+  fi
+
+  output="$("$command_name" --version 2>&1)"
+  if [[ "$output" == *"${expected}"* ]]; then
+    pass "${label}: ${expected}"
+  else
+    fail "${label}: unexpected version output (expected ${expected})"
+  fi
+}
+
 require_major_version() {
   local command_name="$1"
   local expected_major="$2"
@@ -125,6 +144,7 @@ fi
 require_command git "Git"
 check_pin ".python-version" "3.13"
 check_pin ".node-version" "24"
+check_pin ".ollama-version" "0.30.8"
 
 if [[ "$profile" == "repository" ]]; then
   if [[ "$failures" -eq 0 ]]; then
@@ -152,11 +172,7 @@ else
   require_docker_compose
   require_command colima "Colima"
 
-  if command -v ollama >/dev/null 2>&1; then
-    pass "Ollama: $(version_line ollama --version)"
-  else
-    warn "Ollama: deferred until the model gateway milestone"
-  fi
+  require_version_text ollama "0.30.8" "Ollama"
 fi
 
 if [[ "$failures" -eq 0 ]]; then

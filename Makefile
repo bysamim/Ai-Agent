@@ -4,6 +4,7 @@ SHELL := /bin/bash
 .PHONY: help doctor bootstrap format lint typecheck test-unit test-integration
 .PHONY: test-database test-e2e test build policy check
 .PHONY: services-up services-status services-down
+.PHONY: ollama-start ollama-status ollama-stop ollama-verify
 
 help: ## List supported commands.
 	@./scripts/quality/help.sh
@@ -57,3 +58,15 @@ services-status: ## Inspect PostgreSQL service state.
 
 services-down: ## Stop PostgreSQL without deleting its volume.
 	@./scripts/database/stop.sh
+
+ollama-start: ## Start the pinned Ollama server on loopback.
+	@./scripts/ollama/start.sh
+
+ollama-status: ## Inspect the project-managed Ollama server.
+	@./scripts/ollama/status.sh
+
+ollama-stop: ## Stop the project-managed Ollama server.
+	@./scripts/ollama/stop.sh
+
+ollama-verify: ## Verify Ollama version, API, and loopback binding.
+	@./scripts/ollama/verify.sh

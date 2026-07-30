@@ -25,5 +25,9 @@ printf '%s\n' \
   '  make services-up       Configure/start/migrate PostgreSQL' \
   '  make services-status   Inspect PostgreSQL state' \
   '  make services-down     Stop PostgreSQL; preserve its volume' \
+  '  make ollama-start      Start Ollama on loopback' \
+  '  make ollama-status     Inspect the project-managed Ollama server' \
+  '  make ollama-stop       Stop the project-managed Ollama server' \
+  '  make ollama-verify     Verify Ollama version, API, and binding' \
   '' \
   'No Make target deletes volumes, credentials, caches, or user data.'
