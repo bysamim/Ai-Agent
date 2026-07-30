@@ -1837,3 +1837,82 @@ Build the usable dashboard chat screen: conversation sidebar, create/select
 conversation actions, message history, prompt composer, incremental SSE
 rendering, loading/error states, and responsive styling against the completed
 API.
+
+### Task V1.1-T6 — Functional chat dashboard
+
+**Status:** Complete
+
+**Objective:** Deliver a responsive browser interface for durable local
+conversations and incrementally streamed Ollama responses.
+
+**Files created:**
+
+- `apps/dashboard/src/app/api/conversations/[[...path]]/route.ts`
+- `apps/dashboard/src/app/api/conversations/route.test.ts`
+- `apps/dashboard/src/components/chat/chat-workspace.tsx`
+- `apps/dashboard/src/components/chat/chat-workspace.test.tsx`
+- `apps/dashboard/src/lib/api/conversations.ts`
+- `apps/dashboard/src/lib/api/conversations.test.ts`
+- `docs/frontend/CHAT_DASHBOARD.md`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+- `apps/dashboard/src/app/loading.tsx`
+- `apps/dashboard/src/app/page.test.tsx`
+- `apps/dashboard/src/app/page.tsx`
+- `apps/dashboard/src/components/app-shell.test.tsx`
+- `apps/dashboard/src/components/app-shell.tsx`
+- `apps/dashboard/src/test/setup.ts`
+
+**Implementation summary:**
+
+1. Replaced the placeholder overview with a focused local chat workspace.
+2. Added a responsive recent-conversation sidebar and durable history loading.
+3. Added automatic and explicit conversation creation.
+4. Added optimistic user messages and incremental assistant token rendering.
+5. Added keyboard submission, Shift+Enter, loading, empty, and failure states.
+6. Added a restricted same-origin Next.js proxy to avoid browser CORS and
+   backend-configuration exposure.
+7. Added Zod validation for all conversation JSON and generation SSE events.
+8. Added fragmented stream parsing and provider-neutral failure handling.
+9. Preserved accessible landmarks, announcements, labels, focus states, and
+   reduced-motion behavior.
+
+**Acceptance criteria:**
+
+- [x] Conversations can be created and selected.
+- [x] Persisted message history loads in deterministic order.
+- [x] User messages render immediately.
+- [x] Assistant output renders incrementally from SSE.
+- [x] The composer prevents duplicate submissions while streaming.
+- [x] Empty, loading, transport, history, creation, and model errors are clear.
+- [x] Enter submits and Shift+Enter inserts a newline.
+- [x] The layout adapts between mobile and desktop.
+- [x] Browser traffic remains same-origin and backend targets stay loopback-only.
+
+**Validation:**
+
+- Dashboard: 49 tests passed.
+- Dashboard coverage: 97.45% statements, 96.32% branches, 100% functions, and
+  98.63% lines.
+- Full Python suite: 268 passed with 4 expected opt-in skips and 98.17%
+  coverage.
+- Ruff, ESLint, strict mypy, strict TypeScript, formatting, repository policy,
+  package builds, Next.js production build, and dependency audit passed.
+- Production Next.js proxy streamed `DASHBOARD READY` from real Qwen through
+  FastAPI and PostgreSQL, then retrieved both persisted messages.
+- Disposable live-test conversation was deleted and temporary services stopped.
+
+**Commit message:**
+
+```text
+feat(dashboard): add local streaming chat
+```
+
+### Next proposed task — V1.1-T7
+
+Add conversation management and search: rename and delete controls, a searchable
+recent-conversation list, confirmation for destructive deletion, and
+corresponding backend title/content search support.

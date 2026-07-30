@@ -1,19 +1,12 @@
-import { Suspense } from "react";
-
 import { AppShell } from "@/components/app-shell";
-import { ApiHealthPanel } from "@/components/health/api-health-panel";
-import { HealthStatusCard } from "@/components/health/health-status-card";
+import { ChatWorkspace } from "@/components/chat/chat-workspace";
 
 export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   return (
-    <AppShell
-      healthPanel={
-        <Suspense fallback={<HealthStatusCard status={{ state: "loading" }} />}>
-          <ApiHealthPanel />
-        </Suspense>
-      }
-    />
+    <AppShell>
+      <ChatWorkspace />
+    </AppShell>
   );
 }

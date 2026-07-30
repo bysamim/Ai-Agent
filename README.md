@@ -45,6 +45,7 @@ authentication, cloud, and advanced workflows are postponed.
 - [Persistence and migration foundation](docs/database/PERSISTENCE_AND_MIGRATIONS.md)
 - [Conversation persistence](docs/database/CONVERSATION_PERSISTENCE.md)
 - [Conversation and streaming chat API](docs/backend/CONVERSATION_AND_CHAT_API.md)
+- [Chat dashboard](docs/frontend/CHAT_DASHBOARD.md)
 - [Structured observability foundation](docs/operations/OBSERVABILITY_FOUNDATION.md)
 - [Quality commands and CI](docs/operations/QUALITY_AND_CI.md)
 - [Model gateway contracts](docs/ai/MODEL_GATEWAY_CONTRACTS.md)

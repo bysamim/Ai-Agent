@@ -6,7 +6,11 @@ import { AppShell } from "./app-shell";
 
 describe("AppShell", () => {
   it("provides semantic navigation and content landmarks", () => {
-    render(<AppShell healthPanel={<p>Health panel</p>} />);
+    render(
+      <AppShell>
+        <h1>Local assistant</h1>
+      </AppShell>,
+    );
 
     expect(
       screen.getByRole("link", { name: "Skip to content" }),
@@ -14,11 +18,11 @@ describe("AppShell", () => {
     expect(
       screen.getByRole("navigation", { name: "Primary navigation" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Chat" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    expect(screen.getAllByText("Tasks")[0]).toHaveAttribute(
+    expect(screen.getByText("Documents")).toHaveAttribute(
       "aria-disabled",
       "true",
     );
@@ -26,14 +30,16 @@ describe("AppShell", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Your local intelligence workspace.",
+        name: "Local assistant",
       }),
     ).toBeInTheDocument();
   });
 
   it("has no automatically detectable accessibility violations", async () => {
     const { container } = render(
-      <AppShell healthPanel={<p>Health panel</p>} />,
+      <AppShell>
+        <h1>Local assistant</h1>
+      </AppShell>,
     );
 
     const results = await axe.run(container);
