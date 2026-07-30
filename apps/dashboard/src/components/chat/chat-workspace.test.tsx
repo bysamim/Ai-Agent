@@ -5,8 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createConversation,
+  deleteConversation,
   getConversation,
   listConversations,
+  renameConversation,
   streamMessage,
 } from "@/lib/api/conversations";
 
@@ -14,8 +16,10 @@ import { ChatWorkspace } from "./chat-workspace";
 
 vi.mock("@/lib/api/conversations", () => ({
   createConversation: vi.fn(),
+  deleteConversation: vi.fn(),
   getConversation: vi.fn(),
   listConversations: vi.fn(),
+  renameConversation: vi.fn(),
   streamMessage: vi.fn(),
 }));
 
@@ -35,6 +39,8 @@ beforeEach(() => {
     messages: [],
   });
   vi.mocked(createConversation).mockResolvedValue(conversation);
+  vi.mocked(deleteConversation).mockResolvedValue();
+  vi.mocked(renameConversation).mockResolvedValue(conversation);
   vi.mocked(streamMessage).mockResolvedValue();
 });
 
@@ -253,5 +259,161 @@ describe("ChatWorkspace", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "The response could not be completed.",
     );
+  });
+
+  it("debounces conversation search", async () => {
+    const user = userEvent.setup();
+    vi.mocked(listConversations)
+      .mockResolvedValueOnce([conversation])
+      .mockResolvedValueOnce([]);
+    render(<ChatWorkspace />);
+    await screen.findByRole("button", { name: "First chat" });
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search conversations" }),
+      "invoice",
+    );
+
+    await waitFor(() =>
+      expect(listConversations).toHaveBeenLastCalledWith("invoice"),
+    );
+    expect(
+      await screen.findByText("No conversations yet."),
+    ).toBeInTheDocument();
+  });
+
+  it("renames a conversation inline", async () => {
+    const user = userEvent.setup();
+    vi.mocked(listConversations).mockResolvedValue([conversation]);
+    vi.mocked(renameConversation).mockResolvedValue({
+      ...conversation,
+      title: "Renamed chat",
+    });
+    render(<ChatWorkspace />);
+    await screen.findByRole("button", { name: "First chat" });
+
+    await user.click(screen.getByRole("button", { name: "Rename First chat" }));
+    const title = screen.getByRole("textbox", { name: "Conversation title" });
+    await user.clear(title);
+    await user.type(title, "Renamed chat");
+    await user.click(
+      screen.getByRole("button", { name: "Save conversation title" }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Renamed chat" }),
+    ).toBeInTheDocument();
+    expect(renameConversation).toHaveBeenCalledWith(id, "Renamed chat");
+  });
+
+  it("requires confirmation before deleting the selected conversation", async () => {
+    const user = userEvent.setup();
+    vi.mocked(listConversations).mockResolvedValue([conversation]);
+    render(<ChatWorkspace />);
+    await screen.findByRole("button", { name: "First chat" });
+
+    await user.click(screen.getByRole("button", { name: "Delete First chat" }));
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Delete First chat" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    await waitFor(() => expect(deleteConversation).toHaveBeenCalledWith(id));
+    expect(
+      await screen.findByText("No conversations yet."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("How can I help?")).toBeInTheDocument();
+  });
+
+  it("reports rename, delete, and search failures", async () => {
+    const user = userEvent.setup();
+    vi.mocked(listConversations)
+      .mockResolvedValueOnce([conversation])
+      .mockRejectedValueOnce(new Error("search"));
+    vi.mocked(renameConversation).mockRejectedValue(new Error("rename"));
+    vi.mocked(deleteConversation).mockRejectedValue(new Error("delete"));
+    render(<ChatWorkspace />);
+    await screen.findByRole("button", { name: "First chat" });
+
+    await user.click(screen.getByRole("button", { name: "Rename First chat" }));
+    await user.click(
+      screen.getByRole("button", { name: "Save conversation title" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "could not be renamed",
+    );
+    await user.click(screen.getByRole("button", { name: "Cancel rename" }));
+    await user.click(screen.getByRole("button", { name: "Delete First chat" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "could not be deleted",
+    );
+    await user.type(
+      screen.getByRole("searchbox", { name: "Search conversations" }),
+      "x",
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Conversation search is unavailable.",
+      ),
+    );
+  });
+
+  it("supports rename keyboard controls and rejects a blank title", async () => {
+    const user = userEvent.setup();
+    vi.mocked(listConversations).mockResolvedValue([conversation]);
+    render(<ChatWorkspace />);
+    await screen.findByRole("button", { name: "First chat" });
+
+    await user.click(screen.getByRole("button", { name: "Rename First chat" }));
+    let title = screen.getByRole("textbox", { name: "Conversation title" });
+    await user.clear(title);
+    await user.keyboard("{Enter}");
+    expect(renameConversation).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(
+      screen.queryByRole("textbox", { name: "Conversation title" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Rename First chat" }));
+    title = screen.getByRole("textbox", { name: "Conversation title" });
+    await user.clear(title);
+    await user.type(title, "Keyboard title{Enter}");
+    await waitFor(() =>
+      expect(renameConversation).toHaveBeenCalledWith(id, "Keyboard title"),
+    );
+  });
+
+  it("deletes an unselected conversation without clearing current history", async () => {
+    const user = userEvent.setup();
+    const second = {
+      ...conversation,
+      id: "00000000-0000-4000-8000-000000000006",
+      title: "Second",
+    };
+    vi.mocked(listConversations).mockResolvedValue([conversation, second]);
+    vi.mocked(getConversation).mockResolvedValue({
+      ...conversation,
+      messages: [
+        {
+          id: "00000000-0000-4000-8000-000000000007",
+          position: 0,
+          role: "assistant",
+          content: "Keep history",
+          created_at: "2026-07-30T00:00:00Z",
+        },
+      ],
+    });
+    render(<ChatWorkspace />);
+    await screen.findByText("Keep history");
+
+    await user.click(screen.getByRole("button", { name: "Delete Second" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+
+    await waitFor(() =>
+      expect(deleteConversation).toHaveBeenCalledWith(second.id),
+    );
+    expect(screen.getByText("Keep history")).toBeInTheDocument();
   });
 });

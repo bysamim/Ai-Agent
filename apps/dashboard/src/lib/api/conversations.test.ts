@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ConversationClientError,
   createConversation,
+  deleteConversation,
   getConversation,
   listConversations,
+  renameConversation,
   streamMessage,
 } from "./conversations";
 
@@ -56,6 +58,41 @@ describe("conversation client", () => {
         body: '{"title":"Local chat"}',
       }),
     );
+  });
+
+  it("searches, renames, and deletes conversations", async () => {
+    const renamed = { ...conversation, title: "Renamed" };
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ items: [conversation] }))
+      .mockResolvedValueOnce(Response.json(renamed))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetcher);
+
+    await expect(listConversations(" local notes ")).resolves.toHaveLength(1);
+    await expect(renameConversation(id, "Renamed")).resolves.toEqual(renamed);
+    await expect(deleteConversation(id)).resolves.toBeUndefined();
+
+    expect(fetcher.mock.calls[0]?.[0]).toBe(
+      "/api/conversations?q=local%20notes",
+    );
+    expect(fetcher.mock.calls[1]?.[1]).toMatchObject({ method: "PATCH" });
+    expect(fetcher.mock.calls[2]?.[1]).toMatchObject({ method: "DELETE" });
+  });
+
+  it("normalizes delete HTTP and transport failures", async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 500 }))
+      .mockRejectedValueOnce(new Error("private"));
+    vi.stubGlobal("fetch", fetcher);
+
+    await expect(deleteConversation(id)).rejects.toMatchObject({
+      code: "http",
+    });
+    await expect(deleteConversation(id)).rejects.toMatchObject({
+      code: "transport",
+    });
   });
 
   it.each([

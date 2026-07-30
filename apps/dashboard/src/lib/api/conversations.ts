@@ -117,10 +117,14 @@ async function jsonRequest<T>(
   }
 }
 
-export function listConversations(): Promise<readonly Conversation[]> {
-  return jsonRequest("/api/conversations", conversationListSchema).then(
-    ({ items }) => items,
-  );
+export function listConversations(
+  search?: string,
+): Promise<readonly Conversation[]> {
+  const query = search?.trim();
+  const path = query
+    ? `/api/conversations?q=${encodeURIComponent(query)}`
+    : "/api/conversations";
+  return jsonRequest(path, conversationListSchema).then(({ items }) => items);
 }
 
 export function getConversation(id: string): Promise<ConversationDetail> {
@@ -136,6 +140,34 @@ export function createConversation(title: string): Promise<Conversation> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ title }),
   });
+}
+
+export function renameConversation(
+  id: string,
+  title: string,
+): Promise<Conversation> {
+  return jsonRequest(
+    `/api/conversations/${encodeURIComponent(id)}`,
+    conversationSchema,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title }),
+    },
+  );
+}
+
+export async function deleteConversation(id: string): Promise<void> {
+  try {
+    const response = await fetch(
+      `/api/conversations/${encodeURIComponent(id)}`,
+      { method: "DELETE", cache: "no-store" },
+    );
+    if (!response.ok) throw new ConversationClientError("http");
+  } catch (error: unknown) {
+    if (error instanceof ConversationClientError) throw error;
+    throw new ConversationClientError("transport");
+  }
 }
 
 export async function streamMessage(

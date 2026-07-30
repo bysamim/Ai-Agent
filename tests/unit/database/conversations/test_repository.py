@@ -101,6 +101,7 @@ def test_create_get_list_rename_and_history() -> None:
                 FakeResult([]),
                 FakeResult([conversation]),
                 FakeResult([conversation]),
+                FakeResult([conversation]),
                 FakeResult([]),
                 FakeResult([message]),
             ]
@@ -111,6 +112,7 @@ def test_create_get_list_rename_and_history() -> None:
         found = await repo.get(identifier)
         missing = await repo.get(uuid4())
         listed = await repo.list(limit=10, offset=2)
+        searched = await repo.list(search=r"100%_local\\")
         renamed = await repo.rename(identifier, "Renamed")
         missing_rename = await repo.rename(uuid4(), "Missing")
         history = await repo.history(identifier)
@@ -119,19 +121,28 @@ def test_create_get_list_rename_and_history() -> None:
         assert found == created
         assert missing is None
         assert listed == (created,)
+        assert searched == (created,)
         assert renamed == created
         assert missing_rename is None
         assert history[0].content == "private message"
-        assert len(fake.statements) == 7
+        assert len(fake.statements) == 8
+        compiled = str(
+            cast(Any, fake.statements[4]).compile(compile_kwargs={"literal_binds": True})
+        )
+        assert "EXISTS" in compiled
+        assert "ESCAPE" in compiled
 
     asyncio.run(exercise())
 
 
-@pytest.mark.parametrize(("limit", "offset"), [(0, 0), (101, 0), (10, -1)])
-def test_list_rejects_invalid_pagination(limit: int, offset: int) -> None:
+@pytest.mark.parametrize(
+    ("limit", "offset", "search"),
+    [(0, 0, None), (101, 0, None), (10, -1, None), (10, 0, "x" * 201)],
+)
+def test_list_rejects_invalid_pagination(limit: int, offset: int, search: str | None) -> None:
     async def exercise() -> None:
         with pytest.raises(ValueError):
-            await repository(FakeSession()).list(limit=limit, offset=offset)
+            await repository(FakeSession()).list(limit=limit, offset=offset, search=search)
 
     asyncio.run(exercise())
 

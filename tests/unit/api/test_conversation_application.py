@@ -50,7 +50,10 @@ class FakeRepository:
     async def get(self, conversation_id: UUID) -> ConversationRecord | None:
         return self.conversation if conversation_id == CONVERSATION_ID else None
 
-    async def list(self, *, limit: int, offset: int) -> tuple[ConversationRecord, ...]:
+    async def list(
+        self, *, limit: int, offset: int, search: str | None = None
+    ) -> tuple[ConversationRecord, ...]:
+        del search
         records = () if self.conversation is None else (self.conversation,)
         return records[offset : offset + limit]
 
@@ -139,7 +142,7 @@ async def test_crud_operations_use_transaction_scoped_repository(
 
     assert (await service.create("New")).title == "New"
     assert await service.get(CONVERSATION_ID) == (repository.conversation, ())
-    assert await service.list(limit=10, offset=0) == (repository.conversation,)
+    assert await service.list(limit=10, offset=0, search="Chat") == (repository.conversation,)
     assert (await service.rename(CONVERSATION_ID, "Renamed")).title == "Renamed"  # type: ignore[union-attr]
     assert await service.delete(CONVERSATION_ID)
     assert await service.get(CONVERSATION_ID) is None

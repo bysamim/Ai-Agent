@@ -46,11 +46,19 @@ async def test_conversation_lifecycle_ordering_and_cascade() -> None:
             repo = ConversationRepository(session)
             found = await repo.get(conversation.id)
             listed = await repo.list()
+            title_matches = await repo.list(search="new CONVERSATION")
+            message_matches = await repo.list(search="MESSAGE 3")
+            literal_wildcard_matches = await repo.list(search="%_")
+            missing_matches = await repo.list(search="not present")
             history = await repo.history(conversation.id)
             renamed = await repo.rename(conversation.id, "  Renamed conversation  ")
 
         assert found is not None
         assert any(item.id == conversation.id for item in listed)
+        assert [item.id for item in title_matches] == [conversation.id]
+        assert [item.id for item in message_matches] == [conversation.id]
+        assert literal_wildcard_matches == ()
+        assert missing_matches == ()
         assert [message.position for message in history] == list(range(6))
         assert {message.content for message in history} == {
             f"message {index}" for index in range(6)

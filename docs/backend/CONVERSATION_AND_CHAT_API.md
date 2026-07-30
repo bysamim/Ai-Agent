@@ -59,7 +59,7 @@ tests/
 
 ## Step-by-step tasks
 
-1. Create, list, retrieve, rename, and delete conversations.
+1. Create, list, search, retrieve, rename, and delete conversations.
 2. Return 404 for missing conversation IDs.
 3. Accept one bounded user message.
 4. Emit `generation.started`, `token.delta`, `generation.completed`, or

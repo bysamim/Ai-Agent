@@ -74,10 +74,15 @@ class ConversationApplication:
         *,
         limit: int,
         offset: int,
+        search: str | None = None,
     ) -> tuple[ConversationRecord, ...]:
         """Return recent conversation summaries."""
         async with session_scope(self._sessions) as session:
-            return await ConversationRepository(session).list(limit=limit, offset=offset)
+            return await ConversationRepository(session).list(
+                limit=limit,
+                offset=offset,
+                search=search,
+            )
 
     async def rename(
         self,

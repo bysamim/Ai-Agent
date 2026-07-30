@@ -76,8 +76,11 @@ class FakeConversationApplication:
         *,
         limit: int,
         offset: int,
+        search: str | None = None,
     ) -> tuple[ConversationRecord, ...]:
         assert limit <= 100
+        if search == "absent":
+            return ()
         return () if offset else (self.conversation,)
 
     async def rename(
@@ -160,6 +163,7 @@ def test_conversation_crud_and_detail_contracts() -> None:
         json_body={"title": "  Project  "},
     )
     listed = request(application, "GET", "/api/v1/conversations")
+    searched = request(application, "GET", "/api/v1/conversations?q=absent")
     detail = request(
         application,
         "GET",
@@ -180,6 +184,7 @@ def test_conversation_crud_and_detail_contracts() -> None:
     assert created.status_code == HTTPStatus.CREATED
     assert created.json()["title"] == "Project"
     assert listed.json()["items"][0]["id"] == str(CONVERSATION_ID)
+    assert searched.json()["items"] == []
     assert detail.json()["messages"][0]["content"] == "hello"
     assert renamed.json()["title"] == "Renamed"
     assert deleted.status_code == HTTPStatus.NO_CONTENT

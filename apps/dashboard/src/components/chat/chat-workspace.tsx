@@ -3,11 +3,16 @@
 import {
   AlertCircle,
   Bot,
+  Check,
   LoaderCircle,
+  Pencil,
   Plus,
+  Search,
   Send,
   Sparkles,
+  Trash2,
   User,
+  X,
 } from "lucide-react";
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 
@@ -16,8 +21,10 @@ import {
   Conversation,
   ConversationMessage,
   createConversation,
+  deleteConversation,
   getConversation,
   listConversations,
+  renameConversation,
   streamMessage,
 } from "@/lib/api/conversations";
 import { cn } from "@/lib/utils";
@@ -41,10 +48,15 @@ export function ChatWorkspace() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<readonly DisplayMessage[]>([]);
   const [prompt, setPrompt] = useState("");
+  const [search, setSearch] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const searchReady = useRef(false);
 
   useEffect(() => {
     async function initialize() {
@@ -67,6 +79,23 @@ export function ChatWorkspace() {
 
     void initialize();
   }, []);
+
+  useEffect(() => {
+    if (!searchReady.current) {
+      searchReady.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          setConversations(await listConversations(search));
+        } catch {
+          setError("Conversation search is unavailable.");
+        }
+      })();
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -111,6 +140,43 @@ export function ChatWorkspace() {
       setMessages([]);
     } catch {
       setError("A new conversation could not be created.");
+    }
+  }
+
+  function beginRename(conversation: Conversation) {
+    setDeletingId(null);
+    setEditingId(conversation.id);
+    setEditingTitle(conversation.title);
+  }
+
+  async function saveRename() {
+    const title = editingTitle.trim();
+    if (!editingId || !title) return;
+    try {
+      const renamed = await renameConversation(editingId, title);
+      setConversations((current) =>
+        current.map((item) => (item.id === renamed.id ? renamed : item)),
+      );
+      setEditingId(null);
+    } catch {
+      setError("The conversation could not be renamed.");
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deletingId) return;
+    try {
+      await deleteConversation(deletingId);
+      setConversations((current) =>
+        current.filter((item) => item.id !== deletingId),
+      );
+      if (selectedId === deletingId) {
+        setSelectedId(null);
+        setMessages([]);
+      }
+      setDeletingId(null);
+    } catch {
+      setError("The conversation could not be deleted.");
     }
   }
 
@@ -201,29 +267,100 @@ export function ChatWorkspace() {
           <p className="text-muted-foreground px-2 text-xs font-semibold tracking-wider uppercase">
             Recent
           </p>
+          <label className="border-border bg-background mt-3 flex items-center gap-2 rounded-lg border px-3">
+            <Search
+              aria-hidden="true"
+              className="text-muted-foreground size-4"
+            />
+            <span className="sr-only">Search conversations</span>
+            <input
+              type="search"
+              value={search}
+              maxLength={200}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search conversations"
+              className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none"
+            />
+          </label>
           <nav
             aria-label="Conversations"
             className="mt-2 flex gap-2 overflow-x-auto lg:grid"
           >
             {conversations.map((conversation) => (
-              <button
+              <div
                 key={conversation.id}
-                type="button"
-                aria-current={
-                  selectedId === conversation.id ? "page" : undefined
-                }
-                onClick={() => void selectConversation(conversation.id)}
                 className={cn(
-                  "focus-visible:ring-ring min-w-48 rounded-lg px-3 py-2.5 text-left text-sm outline-none focus-visible:ring-2 lg:min-w-0",
+                  "group flex min-w-56 items-center rounded-lg lg:min-w-0",
                   selectedId === conversation.id
                     ? "bg-sidebar-accent text-sidebar-accent-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                <span className="block truncate font-medium">
-                  {conversation.title}
-                </span>
-              </button>
+                {editingId === conversation.id ? (
+                  <div className="flex min-w-0 flex-1 items-center gap-1 p-1">
+                    <input
+                      aria-label="Conversation title"
+                      value={editingTitle}
+                      maxLength={200}
+                      autoFocus
+                      onChange={(event) => setEditingTitle(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") void saveRename();
+                        if (event.key === "Escape") setEditingId(null);
+                      }}
+                      className="bg-background h-8 min-w-0 flex-1 rounded-md px-2 text-sm outline-none"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Save conversation title"
+                      onClick={() => void saveRename()}
+                      className="rounded-md p-2"
+                    >
+                      <Check aria-hidden="true" className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Cancel rename"
+                      onClick={() => setEditingId(null)}
+                      className="rounded-md p-2"
+                    >
+                      <X aria-hidden="true" className="size-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      aria-current={
+                        selectedId === conversation.id ? "page" : undefined
+                      }
+                      onClick={() => void selectConversation(conversation.id)}
+                      className="focus-visible:ring-ring min-w-0 flex-1 truncate px-3 py-2.5 text-left text-sm font-medium outline-none focus-visible:ring-2"
+                    >
+                      {conversation.title}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Rename ${conversation.title}`}
+                      onClick={() => beginRename(conversation)}
+                      className="rounded-md p-2 opacity-70 hover:opacity-100"
+                    >
+                      <Pencil aria-hidden="true" className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${conversation.title}`}
+                      onClick={() => {
+                        setEditingId(null);
+                        setDeletingId(conversation.id);
+                      }}
+                      className="rounded-md p-2 opacity-70 hover:opacity-100"
+                    >
+                      <Trash2 aria-hidden="true" className="size-3.5" />
+                    </button>
+                  </>
+                )}
+              </div>
             ))}
             {!loading && conversations.length === 0 ? (
               <p className="text-muted-foreground px-2 py-3 text-sm">
@@ -231,6 +368,32 @@ export function ChatWorkspace() {
               </p>
             ) : null}
           </nav>
+          {deletingId ? (
+            <div
+              role="alertdialog"
+              aria-labelledby="delete-title"
+              className="border-border bg-card mt-3 rounded-lg border p-3"
+            >
+              <p id="delete-title" className="text-sm font-semibold">
+                Delete this conversation?
+              </p>
+              <p className="text-muted-foreground mt-1 text-xs">
+                Its message history will also be removed.
+              </p>
+              <div className="mt-3 flex gap-2">
+                <Button size="sm" onClick={() => void confirmDelete()}>
+                  Delete
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setDeletingId(null)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </div>
       </aside>
 

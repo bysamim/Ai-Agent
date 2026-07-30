@@ -1916,3 +1916,82 @@ feat(dashboard): add local streaming chat
 Add conversation management and search: rename and delete controls, a searchable
 recent-conversation list, confirmation for destructive deletion, and
 corresponding backend title/content search support.
+
+### Task V1.1-T7 — Conversation management and search
+
+**Status:** Complete
+
+**Objective:** Make prior conversations discoverable and manageable from the
+dashboard without compromising durable history or deletion safety.
+
+**Files created:**
+
+- `docs/features/CONVERSATION_MANAGEMENT_AND_SEARCH.md`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+- `apps/api/src/aios_api/application/conversations.py`
+- `apps/api/src/aios_api/routes/conversations.py`
+- `apps/dashboard/src/components/chat/chat-workspace.test.tsx`
+- `apps/dashboard/src/components/chat/chat-workspace.tsx`
+- `apps/dashboard/src/lib/api/conversations.test.ts`
+- `apps/dashboard/src/lib/api/conversations.ts`
+- `docs/api/openapi.json`
+- `docs/backend/CONVERSATION_AND_CHAT_API.md`
+- `infrastructure/database/src/aios_database/conversations/repository.py`
+- `tests/integration/api/test_conversations.py`
+- `tests/integration/database/test_conversations.py`
+- `tests/unit/api/test_conversation_application.py`
+- `tests/unit/database/conversations/test_repository.py`
+
+**Implementation summary:**
+
+1. Added case-insensitive search over conversation titles and message content.
+2. Used a correlated `EXISTS` query to prevent duplicate conversation results.
+3. Escaped `%`, `_`, and backslash so user search text is treated literally.
+4. Preserved recent-activity ordering and bounded pagination.
+5. Added a bounded `q` parameter to the existing list API.
+6. Added a debounced dashboard search field.
+7. Added inline rename with mouse, Enter, Escape, save, and cancel behavior.
+8. Added explicit delete confirmation and safe selected-state cleanup.
+9. Added normalized frontend transport and mutation errors.
+10. Updated the generated OpenAPI contract and feature documentation.
+
+**Acceptance criteria:**
+
+- [x] Search matches conversation titles and message content.
+- [x] Matching is case-insensitive and wildcard characters remain literal.
+- [x] Search results contain no duplicates and retain recent ordering.
+- [x] Search requests are bounded and debounced.
+- [x] Conversations can be renamed inline.
+- [x] Blank rename submissions are rejected.
+- [x] Deletion requires explicit confirmation.
+- [x] Deleting the selected conversation clears its displayed history.
+- [x] Mutation and search failures remain visible and recoverable.
+
+**Validation:**
+
+- Full Python suite: 269 passed with 4 expected opt-in skips.
+- Backend coverage: 98.18%; conversation repository search coverage: 100%.
+- Dashboard: 57 tests passed with 97.66% statements, 95.67% branches, 100%
+  functions, and 98.9% lines.
+- Real PostgreSQL verified title search, message-content search,
+  case-insensitivity, literal wildcard handling, and no-match behavior.
+- Production Next.js proxy verified create, case-insensitive search, rename,
+  post-rename search, confirmed delete, and absence after deletion.
+- Disposable live data was removed and temporary services were stopped.
+
+**Commit message:**
+
+```text
+feat(conversations): add management and search
+```
+
+### Next proposed task — V1.2-T1
+
+Add document ingestion foundations for PDF, TXT, and Markdown: validated upload,
+local file storage, document metadata persistence, safe text extraction, and
+document listing/deletion. Chunking, embeddings, and retrieval will follow in
+the next task.

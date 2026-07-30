@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import delete, exists, func, insert, or_, select, update
 from sqlalchemy.engine import RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -58,18 +58,41 @@ class ConversationRepository:
         row = (await self._session.execute(statement)).mappings().one_or_none()
         return None if row is None else _conversation(row)
 
-    async def list(self, *, limit: int = 50, offset: int = 0) -> tuple[ConversationRecord, ...]:
+    async def list(
+        self,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+        search: str | None = None,
+    ) -> tuple[ConversationRecord, ...]:
         """List most recently updated conversations with bounded pagination."""
         if not 1 <= limit <= 100:
             raise ValueError("conversation list limit must be between 1 and 100")
         if offset < 0:
             raise ValueError("conversation list offset cannot be negative")
+        normalized_search = search.strip() if search is not None else ""
+        if len(normalized_search) > 200:
+            raise ValueError("conversation search exceeds 200 characters")
         statement = (
             select(*_CONVERSATION_COLUMNS)
             .order_by(ConversationRow.updated_at.desc(), ConversationRow.id.desc())
             .limit(limit)
             .offset(offset)
         )
+        if normalized_search:
+            pattern = f"%{_escape_like(normalized_search)}%"
+            message_match = exists(
+                select(MessageRow.id).where(
+                    MessageRow.conversation_id == ConversationRow.id,
+                    MessageRow.content.ilike(pattern, escape="\\"),
+                )
+            )
+            statement = statement.where(
+                or_(
+                    ConversationRow.title.ilike(pattern, escape="\\"),
+                    message_match,
+                )
+            )
         rows = (await self._session.execute(statement)).mappings().all()
         return tuple(_conversation(row) for row in rows)
 
@@ -153,6 +176,11 @@ def _conversation(row: RowMapping) -> ConversationRecord:
         created_at=row["created_at"],
         updated_at=row["updated_at"],
     )
+
+
+def _escape_like(value: str) -> str:
+    """Escape SQL LIKE metacharacters so search text remains literal."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _message(row: RowMapping) -> MessageRecord:

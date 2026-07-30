@@ -65,8 +65,9 @@ def create_conversation_router(
     async def list_conversations(
         limit: int = Query(default=50, ge=1, le=100),
         offset: int = Query(default=0, ge=0),
+        q: str | None = Query(default=None, max_length=200),
     ) -> ConversationListResponse:
-        records = await service().list(limit=limit, offset=offset)
+        records = await service().list(limit=limit, offset=offset, search=q)
         return ConversationListResponse(
             items=tuple(_conversation_response(record) for record in records)
         )
