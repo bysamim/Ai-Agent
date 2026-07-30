@@ -1188,9 +1188,96 @@ least-privilege CI workflow matching the local stateless quality gate.
 ci: establish reproducible quality gates
 ```
 
-### Next proposed task — M1-S5-T3
+### Task M1-S5-T3 — Milestone 1 acceptance and recovery exercise
 
-Run the Milestone 1 acceptance and recovery exercise from a clean reproducible
-state, record the target Mac's measured idle resource baseline, close the
-Milestone 1 checklist, and prepare the Milestone 2 proposal. This is the
-milestone exit task and requires explicit owner approval.
+**Status:** Complete
+
+**Objective:** Prove the complete core platform is reproducible, recoverable
+through migration and volume restart, healthy under live operation,
+resource-appropriate on the target Mac, and ready for the Milestone 2 approval
+decision.
+
+**Files created:**
+
+- `docs/roadmap/MILESTONE_1_EXIT_REVIEW.md`
+- `docs/roadmap/MILESTONE_2_PLAN.md`
+- `docs/operations/benchmarks/MILESTONE_1_CORE_IDLE.md`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+- `docs/operations/RESOURCE_BUDGET.md`
+- `docs/roadmap/MASTER_ROADMAP.md`
+- `docs/roadmap/MILESTONE_1_PLAN.md`
+
+**Implementation summary:**
+
+1. Defined the acceptance and recovery procedure before execution.
+2. Reproduced Python and frontend dependencies from committed lockfiles.
+3. Re-ran the full stateless quality and build gate.
+4. Exercised real PostgreSQL integration behavior.
+5. Downgraded Alembic to base and upgraded back to head.
+6. Proved a generated marker survives volume-preserving stop/restart and then
+   removed the acceptance-only table.
+7. Ran API, worker, production dashboard, and PostgreSQL concurrently.
+8. Verified live/ready API contracts, dashboard-to-API health, safe logs, and
+   direct graceful SIGTERM handling.
+9. Recorded five target-Mac warm-idle samples and their limitations.
+10. Stopped all temporary processes, PostgreSQL, and Colima without deleting
+    durable data.
+11. Accepted Milestone 1 and converted Milestone 2 into session-sized tasks.
+
+**Acceptance criteria:**
+
+- [x] Clean initial repository and stopped-service state were confirmed.
+- [x] Frozen bootstrap and `make check` passed.
+- [x] PostgreSQL is healthy and loopback-only.
+- [x] Migration rollback and forward recovery passed.
+- [x] Real database tests and durable-volume restart passed.
+- [x] API, worker, and production dashboard live behavior passed.
+- [x] Graceful API and worker shutdown passed.
+- [x] Core idle observations fit the provisional 3 GiB budget.
+- [x] Measurement limitations and pre-existing host swap are explicit.
+- [x] Temporary acceptance state was removed.
+- [x] Milestone 1 exit evidence and Milestone 2 plan are documented.
+- [x] Milestone 2 remains approval-bound.
+
+**Validation:**
+
+- Toolchain: uv 0.12.0, CPython 3.13.14, Node.js 24.18.1, pnpm 10.34.5,
+  Colima 0.10.3, Docker 29.6.2, and Docker Compose 5.3.1.
+- Python gate: 114 passed, 2 explicit database tests skipped, 100% coverage.
+- Frontend gate: 28 passed, 100% coverage; production build and audit passed.
+- Real PostgreSQL gate: 2 passed.
+- Alembic recovered to `0001_database_baseline (head)`.
+- API live/ready and dashboard root returned HTTP 200; dashboard rendered the
+  local API online.
+- Host application RSS was 176.0–176.5 MiB; PostgreSQL reported
+  19.26–19.27 MiB; exposed Colima host processes reported about 406.5 MiB.
+- Encrypted swap stayed at 4,285.81 MiB throughout the five samples; this was
+  pre-existing system-wide usage, not attributed to AI-OS.
+- The generated marker survived restart, the acceptance table was removed, and
+  PostgreSQL/Colima finished stopped with the named volume preserved.
+
+**Known limitations:**
+
+- Default deployable API readiness does not yet inject the tested PostgreSQL
+  adapter; this is assigned before user-facing conversation persistence.
+- Full encrypted backup/isolated restore remains production-hardening work.
+- Playwright browser acceptance and all local model measurements remain
+  deferred to their explicitly approved tasks.
+
+**Commit message:**
+
+```text
+docs: record core platform acceptance
+```
+
+### Next proposed milestone — Milestone 2
+
+Begin M2-S1-T1, model gateway architecture and contracts. This first task adds
+provider-neutral typed model/event/resource interfaces and deterministic tests;
+it does not install Ollama or download a model. The complete approved proposal
+is in `docs/roadmap/MILESTONE_2_PLAN.md`. Milestone 2 requires explicit owner
+approval before work begins.

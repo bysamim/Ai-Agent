@@ -1,5 +1,8 @@
 # Milestone 1 Plan: Repository and Core Platform
 
+**Status:** Complete and accepted on 2026-07-30. See the
+[Milestone 1 exit review](MILESTONE_1_EXIT_REVIEW.md).
+
 ## Purpose
 
 This plan converts the accepted architecture into session-sized implementation

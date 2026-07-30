@@ -57,6 +57,8 @@ decisions are documented; the Milestone 1 task list is approved.
 
 ### Milestone 1 — Repository and core platform
 
+**Status:** Complete and accepted on 2026-07-30.
+
 **Outcome:** Reproducible backend/frontend workspace with configuration,
 quality tooling, health checks, PostgreSQL, migrations, and observability.
 
@@ -70,6 +72,8 @@ quality tooling, health checks, PostgreSQL, migrations, and observability.
 
 **Exit gate:** A new checkout can be configured and validated from documented
 commands; health and readiness states are visible; all quality gates pass.
+
+**Evidence:** [Milestone 1 exit review](MILESTONE_1_EXIT_REVIEW.md)
 
 ### Milestone 2 — Local model gateway and streaming conversation
 

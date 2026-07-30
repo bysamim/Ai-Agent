@@ -10,6 +10,12 @@ The values below are engineering guardrails, not measured claims. Every
 provisional limit must be confirmed or revised with recorded target-machine
 benchmarks when the relevant service is implemented.
 
+The first core-platform observation is now recorded in the
+[Milestone 1 core idle baseline](benchmarks/MILESTONE_1_CORE_IDLE.md).
+API, worker, production dashboard, PostgreSQL, and exposed Colima host
+processes remained materially below the provisional 3 GiB core-idle guardrail.
+This does not validate any model or AI workload profile.
+
 ## Architecture
 
 ### Resource control plane
