@@ -6,6 +6,7 @@ repository_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 compose_file="${repository_root}/deployment/database/compose.yaml"
 init_file="${repository_root}/deployment/database/init/00-initialize.sh"
 migration_file="${repository_root}/infrastructure/database/migrations/versions/0001_database_baseline.py"
+conversation_migration="${repository_root}/infrastructure/database/migrations/versions/0002_conversations.py"
 
 assert_contains() {
   local pattern="$1"
@@ -31,8 +32,14 @@ assert_contains 'NOBYPASSRLS' "${init_file}"
 assert_contains 'REVOKE CREATE ON SCHEMA public FROM PUBLIC' "${init_file}"
 assert_contains 'CREATE SCHEMA aios_system AUTHORIZATION aios_owner' "${migration_file}"
 assert_contains 'DROP SCHEMA aios_system' "${migration_file}"
+assert_contains 'ondelete="CASCADE"' "${conversation_migration}"
+assert_contains 'ck_messages_position_non_negative' "${conversation_migration}"
+assert_contains 'uq_messages_conversation_id' "${conversation_migration}"
+assert_contains 'GRANT SELECT, INSERT, UPDATE, DELETE' "${conversation_migration}"
+assert_contains 'op\.drop_table\("messages"' "${conversation_migration}"
 
-if grep -Eqi '(password|secret)[[:space:]]*[:=][[:space:]]*["'\'']?[[:alnum:]]{16,}' "${compose_file}" "${init_file}"; then
+if grep -Eqi '(password|secret)[[:space:]]*[:=][[:space:]]*["'\'']?[[:alnum:]]{16,}' \
+  "${compose_file}" "${init_file}" "${conversation_migration}"; then
   printf 'Potential literal credential found in database configuration.\n' >&2
   exit 1
 fi

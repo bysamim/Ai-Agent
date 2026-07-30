@@ -43,6 +43,7 @@ authentication, cloud, and advanced workflows are postponed.
 - [Dashboard shell and health integration](docs/frontend/DASHBOARD_SHELL.md)
 - [PostgreSQL and pgvector foundation](docs/database/POSTGRESQL_FOUNDATION.md)
 - [Persistence and migration foundation](docs/database/PERSISTENCE_AND_MIGRATIONS.md)
+- [Conversation persistence](docs/database/CONVERSATION_PERSISTENCE.md)
 - [Structured observability foundation](docs/operations/OBSERVABILITY_FOUNDATION.md)
 - [Quality commands and CI](docs/operations/QUALITY_AND_CI.md)
 - [Model gateway contracts](docs/ai/MODEL_GATEWAY_CONTRACTS.md)

@@ -79,7 +79,8 @@ infrastructure/database/
 │   ├── env.py
 │   ├── script.py.mako
 │   └── versions/
-│       └── 0001_database_baseline.py
+│       ├── 0001_database_baseline.py
+│       └── 0002_conversations.py
 └── src/aios_database/
     ├── __init__.py
     ├── config.py

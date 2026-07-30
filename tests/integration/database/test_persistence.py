@@ -43,7 +43,7 @@ async def test_postgresql_vector_migration_and_readiness() -> None:
 
     assert str(version).startswith("17.")
     assert vector_version == "0.8.2"
-    assert migration == "0001_database_baseline"
+    assert migration == "0002_conversations"
     assert schema_owner == "aios_owner"
     assert status.ready is True
 

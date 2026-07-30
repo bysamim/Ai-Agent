@@ -1675,3 +1675,88 @@ Create the minimal conversation and message persistence model in PostgreSQL,
 including migrations, repositories, ordering, rename/delete operations, and
 tests. Streaming API composition will follow once durable conversation IDs and
 message history exist.
+
+### Task V1.1-T4 — Conversation and message persistence
+
+**Status:** Complete
+
+**Objective:** Persist conversations and deterministically ordered messages in
+PostgreSQL through a transaction-scoped async repository.
+
+**Files created:**
+
+- `docs/database/CONVERSATION_PERSISTENCE.md`
+- `infrastructure/database/migrations/versions/0002_conversations.py`
+- `infrastructure/database/src/aios_database/conversations/__init__.py`
+- `infrastructure/database/src/aios_database/conversations/models.py`
+- `infrastructure/database/src/aios_database/conversations/records.py`
+- `infrastructure/database/src/aios_database/conversations/repository.py`
+- `tests/unit/database/conversations/__init__.py`
+- `tests/unit/database/conversations/test_models.py`
+- `tests/unit/database/conversations/test_records.py`
+- `tests/unit/database/conversations/test_repository.py`
+- `tests/integration/database/test_conversations.py`
+
+**Files modified:**
+
+- `README.md`
+- `docs/database/PERSISTENCE_AND_MIGRATIONS.md`
+- `tests/database/configuration_test.sh`
+- `tests/integration/database/test_persistence.py`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Added UUID conversation and message tables in `aios_system`.
+2. Added bounded title/content and allowed-role database constraints.
+3. Added unique zero-based `(conversation_id, position)` ordering.
+4. Added cascading message deletion and least-privilege app grants.
+5. Added immutable records with confidential message content hidden from
+   representations.
+6. Added create, get, recent-list, rename, delete, append, and ordered-history
+   repository operations.
+7. Kept commit/rollback ownership in the caller's transaction scope.
+8. Serialized concurrent appenders through a parent-row update lock before
+   assigning the next position.
+9. Added socket-free unit tests and real PostgreSQL lifecycle/concurrency tests.
+10. Proved migration downgrade and re-upgrade with the database volume
+    preserved.
+
+**Acceptance criteria:**
+
+- [x] Conversation/message IDs are application-generated UUIDs.
+- [x] Titles and message content are bounded and validated in code and SQL.
+- [x] Message content is excluded from record representations.
+- [x] History is uniquely and deterministically ordered.
+- [x] Concurrent appends produce positions without duplicates.
+- [x] Rename and list update/use conversation activity timestamps.
+- [x] Deleting a conversation cascades to its messages.
+- [x] Missing records return `None` or `False`.
+- [x] Repository methods do not commit.
+- [x] Migration `0002` upgrades, downgrades, and re-upgrades cleanly.
+
+**Validation:**
+
+- Focused unit suite: 16 passed; new conversation code had 100% coverage.
+- Real PostgreSQL suite: 3 passed, including concurrent append and cascade.
+- PostgreSQL verification: version 17, pgvector 0.8.2, roles, SCRAM,
+  persistence, loopback binding, and limits passed.
+- Strict mypy passed across 119 source and test files.
+- Full Python gate: 257 passed, 4 expected skips, with 100% statement and
+  branch coverage across 1,478 statements.
+- Dashboard gate: 28 passed with 100% coverage; production build and dependency
+  audit passed.
+
+**Commit message:**
+
+```text
+feat(database): persist conversations and messages
+```
+
+### Next proposed task — V1.1-T5
+
+Compose the conversation repository and Ollama adapter into FastAPI endpoints
+for conversation CRUD and a typed streaming chat response. Persist the user
+message before generation, persist the completed assistant message atomically,
+propagate client disconnect cancellation, and cover the API with deterministic
+integration and contract tests.
