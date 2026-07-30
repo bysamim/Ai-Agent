@@ -9,6 +9,7 @@ dependencies = [
     "aios-core",
     "aios-database",
     "aios-observability",
+    "aios-model-runtime",
     "aios-worker",
 ]
 
@@ -30,6 +31,7 @@ aios-api = { workspace = true }
 aios-core = { workspace = true }
 aios-database = { workspace = true }
 aios-observability = { workspace = true }
+aios-model-runtime = { workspace = true }
 aios-worker = { workspace = true }
 
 [tool.uv.workspace]
@@ -38,6 +40,7 @@ members = [
     "apps/worker",
     "infrastructure/database",
     "infrastructure/observability",
+    "infrastructure/model_runtime",
     "packages/ai_engine",
     "packages/core",
 ]
@@ -56,6 +59,7 @@ known-first-party = [
     "aios_api",
     "aios_core",
     "aios_database",
+    "aios_model_runtime",
     "aios_observability",
     "aios_worker",
 ]
@@ -75,6 +79,7 @@ files = [
     "apps/worker/src",
     "infrastructure/database/src",
     "infrastructure/observability/src",
+    "infrastructure/model_runtime/src",
     "packages/ai_engine/src",
     "packages/core/src",
     "scripts/quality",
@@ -89,6 +94,7 @@ addopts = [
     "--cov=aios_api",
     "--cov=aios_core",
     "--cov=aios_database",
+    "--cov=aios_model_runtime",
     "--cov=aios_observability",
     "--cov=aios_worker",
     "--cov-report=term-missing",
@@ -96,6 +102,7 @@ addopts = [
 testpaths = ["tests"]
 markers = [
     "database: requires the approved local PostgreSQL service",
+    "live_model: requires explicit opt-in and the pinned local Ollama model",
 ]
 
 [tool.coverage.run]
@@ -106,6 +113,7 @@ source = [
     "aios_core",
     "aios_database",
     "aios_observability",
+    "aios_model_runtime",
     "aios_worker",
 ]
 

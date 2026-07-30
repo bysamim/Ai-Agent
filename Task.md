@@ -1597,3 +1597,81 @@ Implement the async Ollama streaming adapter behind the existing
 provider-neutral model gateway, including capability discovery, structured
 error mapping, cancellation, stream validation, mocked transport tests, and an
 opt-in live smoke test against the pinned model.
+
+### Task V1.1-T3 — Ollama streaming adapter
+
+**Status:** Complete
+
+**Objective:** Implement an async, cancellation-aware Ollama adapter behind the
+provider-neutral model-provider port without leaking infrastructure details
+into the AI engine.
+
+**Files created:**
+
+- `docs/ai/OLLAMA_STREAMING_ADAPTER.md`
+- `infrastructure/model_runtime/pyproject.toml`
+- `infrastructure/model_runtime/src/aios_model_runtime/__init__.py`
+- `infrastructure/model_runtime/src/aios_model_runtime/config.py`
+- `infrastructure/model_runtime/src/aios_model_runtime/ollama.py`
+- `tests/unit/model_runtime/__init__.py`
+- `tests/unit/model_runtime/test_config.py`
+- `tests/unit/model_runtime/test_ollama.py`
+- `tests/integration/model_runtime/test_live_ollama.py`
+
+**Files modified:**
+
+- `README.md`
+- `pyproject.toml`
+- `uv.lock`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Added an independently buildable HTTPX-based model-runtime package.
+2. Added immutable profile configuration with loopback-only endpoint
+   validation and pinned model digest.
+3. Translated messages, limits, sampling, non-thinking mode, and keep-alive to
+   Ollama's streaming chat request.
+4. Parsed NDJSON into contiguous normalized start, delta, completion, and
+   failure events.
+5. Raced blocked header and body reads against cooperative cancellation.
+6. Enforced a whole-request timeout and response cleanup.
+7. Normalized capacity, connection, HTTP, malformed stream, usage, and timeout
+   failures without exposing raw provider content.
+8. Added owned-versus-injected HTTP client lifecycle handling.
+9. Passed shared provider conformance with a socket-free mocked transport.
+10. Added an opt-in live smoke test that verifies the installed digest before
+    streaming one exact response.
+
+**Acceptance criteria:**
+
+- [x] The adapter implements `ModelProvider`.
+- [x] The AI engine retains no HTTPX or Ollama dependency.
+- [x] Successful streams are request-scoped, contiguous, and terminal.
+- [x] Cancellation interrupts a blocked stream and closes the response.
+- [x] Whole-request timeout produces a safe terminal failure.
+- [x] Provider messages and prompts cannot enter public errors.
+- [x] Normal tests open no real sockets.
+- [x] The live test verifies the pinned digest and streams successfully.
+- [x] Ollama is stopped after live validation.
+
+**Validation:**
+
+- Mocked model-runtime and regression suite: 241 passed, 3 expected skips.
+- Python statement and branch coverage: 100% across 1,349 statements.
+- Dashboard suite: 28 passed with 100% coverage.
+- Strict mypy passed across 110 source and test files.
+- Live pinned-digest model smoke test: 1 passed in 3.93 seconds.
+
+**Commit message:**
+
+```text
+feat(ai): add Ollama streaming adapter
+```
+
+### Next proposed task — V1.1-T4
+
+Create the minimal conversation and message persistence model in PostgreSQL,
+including migrations, repositories, ordering, rename/delete operations, and
+tests. Streaming API composition will follow once durable conversation IDs and
+message history exist.

@@ -9,6 +9,7 @@ members = [
     "aios-api",
     "aios-core",
     "aios-database",
+    "aios-model-runtime",
     "aios-observability",
     "aios-worker",
 ]
@@ -22,6 +23,7 @@ dependencies = [
     { name = "aios-api" },
     { name = "aios-core" },
     { name = "aios-database" },
+    { name = "aios-model-runtime" },
     { name = "aios-observability" },
     { name = "aios-worker" },
 ]
@@ -41,6 +43,7 @@ requires-dist = [
     { name = "aios-api", editable = "apps/api" },
     { name = "aios-core", editable = "packages/core" },
     { name = "aios-database", editable = "infrastructure/database" },
+    { name = "aios-model-runtime", editable = "infrastructure/model_runtime" },
     { name = "aios-observability", editable = "infrastructure/observability" },
     { name = "aios-worker", editable = "apps/worker" },
 ]
@@ -106,6 +109,21 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
     { name = "pydantic-settings", specifier = ">=2.10,<3" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0,<3" },
+]
+
+[[package]]
+name = "aios-model-runtime"
+version = "0.1.0"
+source = { editable = "infrastructure/model_runtime" }
+dependencies = [
+    { name = "aios-ai-engine" },
+    { name = "httpx" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aios-ai-engine", editable = "packages/ai_engine" },
+    { name = "httpx", specifier = ">=0.28,<1" },
 ]
 
 [[package]]
