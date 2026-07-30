@@ -1371,10 +1371,87 @@ cancellation, event ordering, and bounded local resource admission.
 feat(ai-engine): define local model gateway contracts
 ```
 
-### Next proposed task — M2-S1-T2
+### Task M2-S1-T2 — Deterministic model fake and conformance suite
 
-Implement a scripted deterministic model fake that emits these contracts,
-supports delays, cancellation, and injected normalized failures, and establish
-a reusable conformance suite for the fake and every future provider adapter.
-This task will not install Ollama or download a model and requires explicit
-owner approval.
+**Status:** Complete
+
+**Objective:** Provide deterministic, infrastructure-free streamed model
+behavior for application tests and establish reusable behavioral conformance
+checks for every future model provider.
+
+**Files created:**
+
+- `docs/ai/DETERMINISTIC_MODEL_FAKE.md`
+- `packages/ai_engine/src/aios_ai_engine/testing/__init__.py`
+- `packages/ai_engine/src/aios_ai_engine/testing/scripted_provider.py`
+- `tests/conformance/__init__.py`
+- `tests/conformance/ai_engine/__init__.py`
+- `tests/conformance/ai_engine/provider.py`
+- `tests/unit/ai_engine/test_provider_conformance.py`
+- `tests/unit/ai_engine/test_scripted_provider.py`
+
+**Files modified:**
+
+- `README.md`
+- `Task.md`
+
+**Implementation summary:**
+
+1. Added validated immutable script steps for text, injected waits, successful
+   completion, and normalized failure.
+2. Required every script to contain exactly one final terminal step.
+3. Added a FIFO `ScriptedModelProvider` implementing the production provider
+   port without infrastructure types.
+4. Added profile discovery, capability, deterministic-seed, context-window,
+   output-limit, and usage enforcement.
+5. Added contiguous request-scoped event generation from scripts.
+6. Added cancellation checks before generation and every script step.
+7. Raced injected delays against cooperative cancellation and drained all
+   helper tasks on token or outer task cancellation.
+8. Normalized injected sleeper failure and queue exhaustion without exposing
+   prompt or script content.
+9. Added atomic script consumption for concurrent calls and explicit accepted
+   request history for tests.
+10. Added reusable conformance scenarios for discovery, valid streams, unknown
+    profiles, unsupported capabilities, and pre-cancellation.
+
+**Acceptance criteria:**
+
+- [x] The fake implements `ModelProvider` without adapter-specific types.
+- [x] Scripts are immutable, validated, deterministic, and FIFO.
+- [x] Text is absent from script and event representations.
+- [x] Valid streams pass the shared sequence validator.
+- [x] Delays are injected and tests require no real elapsed-time wait.
+- [x] Token cancellation works before, between, and during steps.
+- [x] Outer task cancellation cleans up sleeper/cancellation helper tasks.
+- [x] Profile, capability, seed, limit, usage, and exhaustion failures are safe.
+- [x] Concurrent calls atomically consume distinct scripts.
+- [x] Shared conformance checks accept any provider-neutral factory.
+- [x] No dependency, runtime, socket, process, or model was added.
+
+**Validation:**
+
+- Ruff formatting and linting passed.
+- Strict mypy passed across 103 source and test files.
+- Focused AI-engine suite: 82 tests passed.
+- AI-engine statement and branch coverage: 100% across 445 statements.
+- Cancellation tests use event synchronization rather than timing guesses.
+- Full Python gate: 196 tests passed, 2 explicit database tests skipped, with
+  100% statement and branch coverage across 1,155 statements.
+- Frontend gate: 28 tests passed with 100% coverage; production build and audit
+  passed.
+- All six Python workspace distributions built successfully.
+
+**Commit message:**
+
+```text
+test(ai-engine): add deterministic gateway conformance
+```
+
+### Next proposed task — M2-S2-T1
+
+Verify the current official native Apple Silicon Ollama release, document its
+security/lifecycle boundary, request explicit host-install approval, install
+the exact verified runtime, and add safe diagnostics. This task will not
+download a model. Because it changes the Mac and requires current release
+verification, it requires explicit owner approval.

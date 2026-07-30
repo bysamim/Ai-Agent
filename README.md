@@ -45,6 +45,7 @@ now established before local runtime integration.
 - [Structured observability foundation](docs/operations/OBSERVABILITY_FOUNDATION.md)
 - [Quality commands and CI](docs/operations/QUALITY_AND_CI.md)
 - [Model gateway contracts](docs/ai/MODEL_GATEWAY_CONTRACTS.md)
+- [Deterministic model fake](docs/ai/DETERMINISTIC_MODEL_FAKE.md)
 - [Architecture decisions](docs/decisions/)
 - [Milestone 0 exit review](docs/roadmap/MILESTONE_0_EXIT_REVIEW.md)
 - [Milestone 1 plan](docs/roadmap/MILESTONE_1_PLAN.md)
