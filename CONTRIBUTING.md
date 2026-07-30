@@ -31,6 +31,16 @@ control, and the target Mac's resource limits.
 
 Do not begin a new milestone without explicit owner approval.
 
+Before committing, run the canonical stateless gate from the repository root:
+
+```text
+make check
+```
+
+Run `make test-database` as an explicit stateful gate when a change affects
+PostgreSQL, migrations, persistence, or database readiness. It starts and
+migrates the service without deleting its durable volume.
+
 ## Branches and pull requests
 
 The current single-owner workflow may commit approved tasks directly to `main`.
@@ -48,8 +58,8 @@ Keep branches focused and rebase or merge only after quality checks pass. Pull
 requests must use `.github/pull_request_template.md` and satisfy the
 [Definition of Done](docs/standards/DEFINITION_OF_DONE.md).
 
-Protected-branch rules should be enabled when continuous integration exists.
-Until then, the same checks are run locally and recorded in `Task.md`.
+Protected-branch rules should require the repository quality workflow. Run the
+same `make check` gate locally and record task-specific evidence in `Task.md`.
 
 ## Commit conventions
 

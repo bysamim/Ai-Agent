@@ -101,11 +101,15 @@ The Makefile will expose stable orchestration names:
 | `make lint` | Run Ruff and ESLint without mutation |
 | `make typecheck` | Run mypy and TypeScript checking |
 | `make test-unit` | Run fast backend/frontend unit suites |
-| `make test-integration` | Run tests requiring controlled infrastructure |
-| `make test-e2e` | Run Playwright system tests |
+| `make test-integration` | Run non-database integration and contract tests |
+| `make test-database` | Start, migrate, and validate real PostgreSQL |
+| `make test-e2e` | Report deferred Playwright work until its owning task |
 | `make test` | Run the normal local test gate |
-| `make check` | Run formatting check, lint, typing, unit tests, lock/docs checks |
+| `make build` | Build Python distributions and the production dashboard |
+| `make policy` | Run lock, documentation, secret, architecture, and API checks |
+| `make check` | Run the complete stateless CI-equivalent gate |
 | `make services-up` | Start only declared local infrastructure |
+| `make services-status` | Inspect local infrastructure state |
 | `make services-down` | Stop project infrastructure without deleting volumes |
 | `make doctor` | Report safe versions, connectivity, and resource readiness |
 

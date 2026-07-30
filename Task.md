@@ -1087,9 +1087,110 @@ across the API, worker, and database infrastructure.
 feat(observability): standardize service diagnostics
 ```
 
-### Next proposed task — M1-S5-T2
+### Task M1-S5-T2 — Root commands and CI-equivalent validation
 
-Add stable root commands for bootstrap, checks, tests, builds, services, and
-doctor diagnostics; then add CI-equivalent lockfile, documentation-link,
-secret, architecture, backend, frontend, and database gates. This changes the
-repository-wide delivery workflow and requires explicit owner approval.
+**Status:** Complete
+
+**Objective:** Establish discoverable, reproducible root commands, deterministic
+repository policy enforcement, an immutable API contract snapshot, and a
+least-privilege CI workflow matching the local stateless quality gate.
+
+**Files created:**
+
+- `Makefile`
+- `.github/workflows/quality.yml`
+- `docs/api/openapi.json`
+- `docs/operations/QUALITY_AND_CI.md`
+- `scripts/bootstrap.sh`
+- `scripts/__init__.py`
+- `scripts/quality/__init__.py`
+- `scripts/quality/common.sh`
+- `scripts/quality/help.sh`
+- `scripts/quality/format.sh`
+- `scripts/quality/lint.sh`
+- `scripts/quality/typecheck.sh`
+- `scripts/quality/test-unit.sh`
+- `scripts/quality/test-integration.sh`
+- `scripts/quality/test-e2e.sh`
+- `scripts/quality/test.sh`
+- `scripts/quality/build.sh`
+- `scripts/quality/policy.sh`
+- `scripts/quality/check.sh`
+- `scripts/quality/check_repository.py`
+- `scripts/quality/export_openapi.py`
+- `tests/scripts/quality_commands_test.sh`
+- `tests/unit/scripts/__init__.py`
+- `tests/unit/scripts/test_check_repository.py`
+- `tests/unit/scripts/test_export_openapi.py`
+
+**Files modified:**
+
+- `README.md`
+- `CONTRIBUTING.md`
+- `Task.md`
+- `docs/bootstrap/BOOTSTRAP_SPECIFICATION.md`
+- `pyproject.toml`
+
+**Implementation summary:**
+
+1. Added thin Make targets for setup, formatting, linting, typing, tests,
+   builds, policy validation, services, and the canonical stateless gate.
+2. Added frozen uv/pnpm bootstrap behavior without installing host tools.
+3. Added candidate-file checks for documentation links/anchors, high-confidence
+   secrets, architecture boundaries, lockfiles, container digests, and
+   hardened workflow structure.
+4. Added deterministic OpenAPI export and byte-for-byte drift validation.
+5. Added unit tests for policy failures, safe diagnostics, workflow hardening,
+   and OpenAPI drift plus static shell/Make safety tests.
+6. Added separate volume-preserving PostgreSQL commands and kept real database
+   work outside the default stateless gate.
+7. Added a GitHub Actions workflow with read-only permissions, frozen installs,
+   timeouts, concurrency cancellation, and full-SHA action pins.
+8. Kept Playwright, models, deployment, publishing, and CI database services
+   explicitly deferred to their approved owning tasks.
+
+**Acceptance criteria:**
+
+- [x] Root commands are documented, discoverable, and thin.
+- [x] Frozen installs detect Python and frontend lock drift.
+- [x] `make check` covers formatting, lint, typing, tests, builds, policy, and
+      the production dependency audit.
+- [x] Policy checks include new non-ignored files before they are staged.
+- [x] Suspected secret output never includes the matched value.
+- [x] Architecture dependency direction is enforced.
+- [x] OpenAPI drift fails without rewriting the committed snapshot.
+- [x] Stateful database validation is explicit and volume-preserving.
+- [x] Deferred E2E work is reported honestly.
+- [x] CI is least privilege, timeout bounded, concurrency controlled, and uses
+      immutable action revisions.
+- [x] No AI model, browser runtime, deployment credential, or destructive
+      cleanup behavior was introduced.
+
+**Validation:**
+
+- `make help`, `make doctor`, and frozen `make bootstrap` passed.
+- Formatting, Ruff, ESLint, strict mypy across 81 source files, and strict
+  TypeScript passed.
+- Python gate: 114 tests passed, 2 explicit database tests skipped, with 100%
+  statement and branch coverage.
+- Frontend gate: 28 tests passed with 100% coverage.
+- Five Python distributions and the optimized Next.js application built.
+- Repository policy, OpenAPI drift, database configuration, shell syntax, and
+  root-command safety tests passed.
+- The frontend production dependency audit reported no known vulnerabilities.
+- `make check` passed as the canonical CI-equivalent gate.
+- Real PostgreSQL gate: 2 integration tests passed; shutdown preserved the
+  named volume and the project Colima VM was stopped.
+
+**Commit message:**
+
+```text
+ci: establish reproducible quality gates
+```
+
+### Next proposed task — M1-S5-T3
+
+Run the Milestone 1 acceptance and recovery exercise from a clean reproducible
+state, record the target Mac's measured idle resource baseline, close the
+Milestone 1 checklist, and prepare the Milestone 2 proposal. This is the
+milestone exit task and requires explicit owner approval.

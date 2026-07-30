@@ -72,6 +72,7 @@ files = [
     "infrastructure/database/src",
     "infrastructure/observability/src",
     "packages/core/src",
+    "scripts/quality",
     "tests",
 ]
 
