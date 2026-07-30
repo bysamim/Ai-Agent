@@ -1,10 +1,12 @@
 """Tests for worker process composition."""
 
 import asyncio
-from typing import Any
+import logging
+from typing import Any, cast
 
 import pytest
 
+from aios_observability.events import Event
 from aios_worker.config import WorkerSettings
 from aios_worker.lifecycle import WorkerState
 from aios_worker.main import run, serve
@@ -29,11 +31,15 @@ class FakeLoop:
         return True
 
 
-def test_serve_installs_and_removes_process_signals(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_serve_installs_and_removes_process_signals(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     fake_loop = FakeLoop()
     shutdown = ShutdownSignal()
     shutdown.request("test_complete")
     monkeypatch.setattr("aios_worker.main.asyncio.get_running_loop", lambda: fake_loop)
+    caplog.set_level(logging.INFO, logger="aios_worker.main")
 
     runtime = asyncio.run(
         serve(
@@ -45,6 +51,14 @@ def test_serve_installs_and_removes_process_signals(monkeypatch: pytest.MonkeyPa
     assert runtime.lifecycle.state is WorkerState.STOPPED
     assert len(fake_loop.added) == 2
     assert len(fake_loop.removed) == 2
+    events = [
+        cast(Event, cast(Any, record).aios_event)
+        for record in caplog.records
+        if isinstance(getattr(record, "aios_event", None), Event)
+    ]
+    assert [event.name for event in events] == ["worker.starting", "worker.stopped"]
+    assert events[0].correlation_id == events[1].correlation_id
+    assert events[1].outcome == "success"
 
 
 def test_serve_tolerates_unsupported_signal_handlers(

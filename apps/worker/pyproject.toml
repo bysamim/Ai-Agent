@@ -5,6 +5,7 @@ description = "Background process and lifecycle foundation for AI-OS"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "aios-core",
+    "aios-observability",
     "pydantic-settings>=2.10,<3",
 ]
 
@@ -17,3 +18,4 @@ build-backend = "uv_build"
 
 [tool.uv.sources]
 aios-core = { workspace = true }
+aios-observability = { workspace = true }

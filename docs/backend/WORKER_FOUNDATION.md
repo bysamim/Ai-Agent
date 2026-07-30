@@ -105,9 +105,10 @@ tests/
 
 ## Dependencies
 
-The worker depends on `aios-core` and Pydantic Settings. Lifecycle behavior uses
-the Python standard library. No queue, database, scheduler, graph, inference,
-browser, or logging framework is introduced.
+The worker depends on `aios-core`, `aios-observability`, and Pydantic Settings.
+Lifecycle behavior otherwise uses the Python standard library. No queue,
+database, scheduler, graph, inference, browser, or vendor logging framework is
+introduced.
 
 ## Implementation plan
 
@@ -152,11 +153,17 @@ browser, or logging framework is introduced.
 - Cancel an active runtime and verify teardown plus propagated cancellation.
 - Start the actual entry point, deliver SIGTERM, and verify clean exit.
 
+## Observability
+
+Worker start and stop boundaries now emit sanitized single-line JSON with one
+run correlation identifier and safe build metadata. Component inputs, raw
+exceptions, and environment mappings are not logged.
+
 ## Future improvements
 
 - PostgreSQL-backed durable job claiming and leases
 - LangGraph workflow component and checkpoints
-- Structured JSON logging and metrics
+- Resource metrics through the shared telemetry contract
 - Resource-aware concurrency and job admission
 - Worker heartbeat and API-visible operational state
 

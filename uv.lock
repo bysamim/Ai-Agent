@@ -8,6 +8,7 @@ members = [
     "aios-api",
     "aios-core",
     "aios-database",
+    "aios-observability",
     "aios-worker",
 ]
 
@@ -19,6 +20,7 @@ dependencies = [
     { name = "aios-api" },
     { name = "aios-core" },
     { name = "aios-database" },
+    { name = "aios-observability" },
     { name = "aios-worker" },
 ]
 
@@ -36,6 +38,7 @@ requires-dist = [
     { name = "aios-api", editable = "apps/api" },
     { name = "aios-core", editable = "packages/core" },
     { name = "aios-database", editable = "infrastructure/database" },
+    { name = "aios-observability", editable = "infrastructure/observability" },
     { name = "aios-worker", editable = "apps/worker" },
 ]
 
@@ -55,6 +58,7 @@ source = { editable = "apps/api" }
 dependencies = [
     { name = "aios-core" },
     { name = "aios-database" },
+    { name = "aios-observability" },
     { name = "fastapi" },
     { name = "pydantic-settings" },
     { name = "uvicorn" },
@@ -64,6 +68,7 @@ dependencies = [
 requires-dist = [
     { name = "aios-core", editable = "packages/core" },
     { name = "aios-database", editable = "infrastructure/database" },
+    { name = "aios-observability", editable = "infrastructure/observability" },
     { name = "fastapi", specifier = ">=0.116,<1" },
     { name = "pydantic-settings", specifier = ">=2.10,<3" },
     { name = "uvicorn", specifier = ">=0.35,<1" },
@@ -79,6 +84,7 @@ name = "aios-database"
 version = "0.1.0"
 source = { editable = "infrastructure/database" }
 dependencies = [
+    { name = "aios-observability" },
     { name = "alembic" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic-settings" },
@@ -87,6 +93,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "aios-observability", editable = "infrastructure/observability" },
     { name = "alembic", specifier = ">=1.16,<2" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
     { name = "pydantic-settings", specifier = ">=2.10,<3" },
@@ -94,17 +101,24 @@ requires-dist = [
 ]
 
 [[package]]
+name = "aios-observability"
+version = "0.1.0"
+source = { editable = "infrastructure/observability" }
+
+[[package]]
 name = "aios-worker"
 version = "0.1.0"
 source = { editable = "apps/worker" }
 dependencies = [
     { name = "aios-core" },
+    { name = "aios-observability" },
     { name = "pydantic-settings" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "aios-core", editable = "packages/core" },
+    { name = "aios-observability", editable = "infrastructure/observability" },
     { name = "pydantic-settings", specifier = ">=2.10,<3" },
 ]
 

@@ -7,6 +7,8 @@ from uuid import UUID, uuid4
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from aios_observability.context import bind_correlation_id
+
 CORRELATION_HEADER = "X-Correlation-ID"
 _correlation_id: ContextVar[str | None] = ContextVar("correlation_id", default=None)
 
@@ -41,7 +43,8 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
         request.state.correlation_id = correlation_id
         token: Token[str | None] = _correlation_id.set(correlation_id)
         try:
-            response = await call_next(request)
+            with bind_correlation_id(correlation_id):
+                response = await call_next(request)
             response.headers[CORRELATION_HEADER] = correlation_id
             return response
         finally:

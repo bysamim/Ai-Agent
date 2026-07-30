@@ -25,6 +25,10 @@ Readiness dependencies implement a protocol and are injected by `create_app`;
 future PostgreSQL and model checks can be added without importing their clients
 into routes.
 
+Request-boundary observability now emits sanitized JSON completion or failure
+events with the same validated correlation identifier returned to the caller.
+Raw Uvicorn access logging is disabled because request targets are unclassified.
+
 ### Settings
 
 `ApiSettings` is immutable, validates assignments at construction, uses the

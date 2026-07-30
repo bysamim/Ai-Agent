@@ -1,6 +1,7 @@
 """Tests for bounded database readiness."""
 
 import asyncio
+import logging
 from typing import Any, cast
 
 import pytest
@@ -8,6 +9,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from aios_database.readiness import DatabaseReadinessProbe
+from aios_observability.events import Event
 
 
 class FakeConnection:
@@ -69,12 +71,20 @@ async def test_readiness_rejects_invalid_response() -> None:
 
 
 @pytest.mark.anyio
-async def test_readiness_contains_driver_failure() -> None:
+async def test_readiness_contains_driver_failure(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     error = OperationalError("SELECT 1", {}, RuntimeError("private"))
+    caplog.set_level(logging.WARNING, logger="aios_database.readiness")
     result = await DatabaseReadinessProbe(engine_with(FakeConnection(error=error))).check()
 
     assert result.ready is False
     assert result.message == "unavailable"
+    event = cast(Event, cast(Any, caplog.records[-1]).aios_event)
+    assert event.name == "database.readiness.completed"
+    assert event.outcome == "unavailable"
+    assert event.details == {}
+    assert "private" not in str(event)
 
 
 @pytest.mark.anyio

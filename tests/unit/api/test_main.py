@@ -34,5 +34,7 @@ def test_run_passes_validated_settings_to_uvicorn(
         "host": "127.0.0.1",
         "port": 8123,
         "log_level": "info",
+        "log_config": None,
+        "access_log": False,
         "reload": False,
     }

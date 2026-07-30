@@ -984,9 +984,112 @@ integration, and real-database validation.
 feat(database): establish persistence and migrations
 ```
 
-### Next proposed task — M1-S5-T1
+### Task M1-S5-T1 — Structured observability
 
-Define structured JSON logging, correlation propagation, redaction, safe build
-metadata, dependency diagnostics, and resource telemetry interfaces across the
-API, worker, and database adapters. This changes cross-service operational
-contracts and requires explicit owner approval.
+**Status:** Complete
+
+**Objective:** Standardize safe machine-readable logs, correlation context,
+build diagnostics, dependency events, and future resource telemetry contracts
+across the API, worker, and database infrastructure.
+
+**Files created:**
+
+- `docs/operations/OBSERVABILITY_FOUNDATION.md`
+- `infrastructure/observability/pyproject.toml`
+- `infrastructure/observability/src/aios_observability/__init__.py`
+- `infrastructure/observability/src/aios_observability/build.py`
+- `infrastructure/observability/src/aios_observability/context.py`
+- `infrastructure/observability/src/aios_observability/events.py`
+- `infrastructure/observability/src/aios_observability/logging.py`
+- `infrastructure/observability/src/aios_observability/redaction.py`
+- `infrastructure/observability/src/aios_observability/telemetry.py`
+- `apps/api/src/aios_api/middleware/observability.py`
+- `tests/unit/api/test_observability.py`
+- `tests/unit/observability/__init__.py`
+- `tests/unit/observability/test_build.py`
+- `tests/unit/observability/test_context.py`
+- `tests/unit/observability/test_events.py`
+- `tests/unit/observability/test_logging.py`
+- `tests/unit/observability/test_redaction.py`
+- `tests/unit/observability/test_telemetry.py`
+
+**Files modified:**
+
+- `.env.example`
+- `README.md`
+- `Task.md`
+- `apps/api/pyproject.toml`
+- `apps/api/src/aios_api/main.py`
+- `apps/api/src/aios_api/middleware/correlation.py`
+- `apps/worker/pyproject.toml`
+- `apps/worker/src/aios_worker/main.py`
+- `docs/backend/API_FOUNDATION.md`
+- `docs/backend/WORKER_FOUNDATION.md`
+- `docs/database/PERSISTENCE_AND_MIGRATIONS.md`
+- `infrastructure/database/pyproject.toml`
+- `infrastructure/database/src/aios_database/readiness.py`
+- `pyproject.toml`
+- `tests/unit/api/test_main.py`
+- `tests/unit/database/test_readiness.py`
+- `tests/unit/worker/test_main.py`
+- `uv.lock`
+
+**Implementation summary:**
+
+1. Added a dependency-free `aios-observability` workspace package.
+2. Defined a stable UTC JSON event schema with service, event, correlation,
+   outcome, latency, message, and sanitized detail fields.
+3. Added recursive key-based redaction with depth, length, and collection
+   bounds and safe handling for unsupported objects.
+4. Added async-safe correlation binding with deterministic context reset.
+5. Added allowlisted build/runtime metadata and validated optional revisions.
+6. Added unit-explicit resource snapshot and collector protocols without
+   making unmeasured resource claims.
+7. Added API completion/failure events sharing response correlation IDs.
+8. Disabled raw Uvicorn access logs and routed lifecycle logs through JSON.
+9. Added correlated worker start/stop lifecycle events and safe build details.
+10. Added timed database readiness outcomes without connection or error detail.
+
+**Acceptance criteria:**
+
+- [x] Process logs are deterministic single-line JSON on stderr.
+- [x] Timestamps are UTC and schema fields are validated.
+- [x] Nested secret, token, credential, prompt, and document content is
+  redacted.
+- [x] Long, deep, large, or unsupported fields cannot leak unbounded data.
+- [x] API events share the response correlation identifier.
+- [x] Raw request targets and Uvicorn access lines are not logged.
+- [x] Worker lifecycle events share one run identifier.
+- [x] Database events contain only safe outcome and latency.
+- [x] Build diagnostics exclude host, user, path, branch, and environment
+  dumps.
+- [x] Reconfiguration does not duplicate managed handlers.
+- [x] Resource telemetry contracts carry explicit units and no fabricated
+  measurements.
+
+**Validation:**
+
+- Ruff formatting and linting passed.
+- Strict mypy passed across 75 source and test files.
+- Python gate: 103 tests passed, 2 explicit database tests skipped, with 100%
+  statement and branch coverage.
+- Real PostgreSQL integration gate: 2 tests passed.
+- Frontend gate: 28 tests passed with 100% coverage; formatting, linting,
+  strict TypeScript, optimized build, and production advisory checks passed.
+- Live API startup, request, and shutdown emitted JSON only; request events
+  contained the returned correlation ID and no raw access path.
+- Live worker start/stop emitted correlated JSON with a successful outcome.
+- No new third-party dependency was introduced; the lock contains 45 packages.
+
+**Commit message:**
+
+```text
+feat(observability): standardize service diagnostics
+```
+
+### Next proposed task — M1-S5-T2
+
+Add stable root commands for bootstrap, checks, tests, builds, services, and
+doctor diagnostics; then add CI-equivalent lockfile, documentation-link,
+secret, architecture, backend, frontend, and database gates. This changes the
+repository-wide delivery workflow and requires explicit owner approval.

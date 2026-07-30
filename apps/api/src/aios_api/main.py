@@ -1,5 +1,6 @@
 """API composition root and process entry point."""
 
+import logging
 from collections.abc import Sequence
 
 import uvicorn
@@ -10,7 +11,10 @@ from aios_api.application.health import HealthService, ReadinessCheck
 from aios_api.config import ApiSettings
 from aios_api.errors import register_error_handlers
 from aios_api.middleware.correlation import CorrelationIdMiddleware
+from aios_api.middleware.observability import RequestObservabilityMiddleware
 from aios_api.routes.health import create_health_router
+from aios_observability.build import BuildMetadata
+from aios_observability.logging import configure_logging, log_event
 
 
 def create_app(
@@ -31,6 +35,7 @@ def create_app(
         openapi_url="/openapi.json",
     )
     application.state.settings = resolved_settings
+    application.add_middleware(RequestObservabilityMiddleware)
     application.add_middleware(CorrelationIdMiddleware)
     register_error_handlers(application)
     application.include_router(
@@ -49,10 +54,23 @@ app = create_app()
 def run() -> None:
     """Run the local development API server with validated loopback settings."""
     settings = ApiSettings()
+    configure_logging(service=settings.service_name, level=settings.log_level)
+    build = BuildMetadata.collect_from_environment(
+        service=settings.service_name,
+        version=__version__,
+    )
+    log_event(
+        logging.getLogger(__name__),
+        logging.INFO,
+        "api.starting",
+        details={"build": build.as_dict(), "settings": settings.safe_summary()},
+    )
     uvicorn.run(
         "aios_api.main:app",
         host=settings.api_host,
         port=settings.api_port,
         log_level=settings.log_level.lower(),
+        log_config=None,
+        access_log=False,
         reload=False,
     )

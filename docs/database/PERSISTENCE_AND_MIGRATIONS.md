@@ -44,6 +44,10 @@ Each `session_scope` creates one session and one transaction. Success commits;
 any exception rolls back; the context manager always closes the session.
 Sessions must never be shared across concurrent tasks.
 
+The readiness probe emits the shared `database.readiness.completed` event with
+an outcome and duration only. It never logs the connection URL, SQL parameters,
+credentials, or raw driver exception.
+
 ### Schema ownership
 
 Alembic connects as `aios_migrator`, begins a transaction, assumes
